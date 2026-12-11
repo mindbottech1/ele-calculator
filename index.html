@@ -1,0 +1,4398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electronics Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
+  /* =========================================================
+     UNIFIED DESIGN SYSTEM (LIGHT THEME)
+     ========================================================= */
+  :root {
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --bg: #f3f1e9;
+    --panel: #ffffff;
+    --panel-2: #f8f7f2;
+    --side: #fbfaf6;
+    --line: #dcd9cd;
+    --line-bright: #c6c2b4;
+
+    --text: #17211c;
+    --muted: #55605a;
+
+    --green: #0e7a4f;
+    --green-hover: #0a6340;
+    --green-dim: #dff1e7;
+    --green-text: #0a5c3c;
+    --on-green: #ffffff;
+
+    --amber: #8a5300;
+    --amber-bg: #fbefd6;
+    --amber-line: #d9a441;
+
+    --red: #b23a30;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sr {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  /* =========================================================
+     APP SHELL & SIDEBAR
+     ========================================================= */
+  .app-wrap {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  .sidebar {
+    background: var(--side);
+    border-right: 1px solid var(--line);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.15;
+    color: var(--text);
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--green);
+    color: var(--on-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  .brand .accent {
+    color: var(--green);
+  }
+
+  .author {
+    padding: 4px 8px 14px 56px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--green-text);
+  }
+
+  .nav-group,
+  .nav-sub {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+
+  .nav-group {
+    height: 42px;
+    padding: 0 12px;
+    font-weight: 600;
+  }
+
+  .nav-group .grow {
+    flex: 1;
+  }
+
+  .nav-sub {
+    height: 38px;
+    padding: 0 12px 0 40px;
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 13.5px;
+  }
+
+  .nav-group:hover,
+  .nav-sub:hover {
+    background: var(--green-dim);
+    color: var(--text);
+  }
+
+  .nav-sub.on {
+    background: var(--green-dim);
+    color: var(--green-text);
+    font-weight: 600;
+  }
+
+  .nav-group:focus-visible,
+  .nav-sub:focus-visible,
+  .icon-btn:focus-visible,
+  .sr-item:focus-visible,
+  button.action-btn:focus-visible,
+  .add-resistor-btn:focus-visible,
+  .r-delete:focus-visible {
+    outline: 2px solid var(--amber-line);
+    outline-offset: 2px;
+  }
+
+  .side-note {
+    margin-top: auto;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 14px 8px 0;
+    line-height: 1.5;
+  }
+
+  /* =========================================================
+     MAIN CONTENT, TOPBAR & HEADER
+     ========================================================= */
+  .content {
+    min-width: 0;
+    padding: 24px 32px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 1240px;
+    width: 100%;
+  }
+
+  .topbar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .search {
+    position: relative;
+    flex: 1;
+    max-width: 480px;
+    height: 44px;
+    background: var(--panel);
+    border: 1px solid var(--line-bright);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px 0 14px;
+    color: var(--muted);
+    transition: border-color 0.15s ease;
+  }
+
+  .search:focus-within {
+    border-color: var(--green);
+  }
+
+  .search input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .search input[type="text"]:focus {
+    box-shadow: none;
+    outline: none;
+  }
+
+  kbd {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--panel-2);
+    border: 1px solid var(--line-bright);
+    border-radius: 5px;
+    padding: 2px 6px;
+    line-height: 1.2;
+  }
+
+  .search-results {
+    position: absolute;
+    top: 48px;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    background: var(--panel);
+    border: 1px solid var(--line-bright);
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 10px 26px rgba(23, 33, 28, 0.12);
+  }
+
+  .sr-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 42px;
+    border: 0;
+    background: transparent;
+    border-radius: 7px;
+    padding: 6px 12px;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .sr-item small {
+    color: var(--muted);
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .sr-item:hover,
+  .sr-item.first {
+    background: var(--green-dim);
+  }
+
+  .sr-empty {
+    padding: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line-bright);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--green);
+    background: var(--panel-2);
+  }
+
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 20px;
+    flex-wrap: wrap;
+    padding-bottom: 4px;
+  }
+
+  .crumb {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  h1 {
+    font-family: var(--sans);
+    font-size: clamp(24px, 3vw, 30px);
+    letter-spacing: -0.015em;
+    margin: 3px 0 0;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .formula-chip {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--green-text);
+    background: var(--green-dim);
+    border: 1px solid rgba(14, 122, 79, 0.18);
+    border-radius: 8px;
+    padding: 9px 14px;
+  }
+
+  /* =========================================================
+     PANELS, SCHEMATICS & FORMS
+     ========================================================= */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 22px;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .schematic-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  svg.schem {
+    width: 100%;
+    max-width: 188px;
+    height: auto;
+    display: block;
+  }
+
+  .schem-label {
+    fill: var(--text);
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+
+  .schem-line {
+    stroke: var(--muted);
+    stroke-width: 1.6;
+    fill: none;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .schem-node {
+    fill: var(--green);
+  }
+
+  .cc-resistor {
+    width: 100%;
+    max-width: 220px;
+    height: auto;
+    display: block;
+  }
+
+  .net-slot {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .net {
+    width: 100%;
+    max-width: 224px;
+    height: auto;
+    color: var(--muted);
+    display: block;
+  }
+
+  .net text {
+    fill: var(--text);
+    stroke: none;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .net .k {
+    font-weight: 600;
+  }
+
+  .net .v {
+    fill: var(--muted);
+  }
+
+  .net .dot {
+    fill: var(--green);
+    stroke: none;
+  }
+
+  .formula-box {
+    width: 100%;
+    border-top: 1px dashed var(--line-bright);
+    padding-top: 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .formula {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--green-text);
+    line-height: 1.4;
+  }
+
+  fieldset {
+    border: 0;
+    margin: 0 0 16px 0;
+    padding: 0;
+  }
+
+  legend {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 0 0 10px 0;
+    width: 100%;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) 92px;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+  }
+
+  .row.no-unit {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+
+  .row label.name {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  input[type="text"],
+  select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    background: var(--panel-2);
+    border: 1px solid var(--line-bright);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14.5px;
+    padding: 8px 11px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  select {
+    font-size: 13.5px;
+    padding: 8px 8px;
+  }
+
+  input[type="text"]:focus,
+  select:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(14, 122, 79, 0.13);
+  }
+
+  input[type="text"].calculated,
+  input[type="text"][readonly] {
+    background: var(--amber-bg);
+    border-color: var(--amber-line);
+    color: var(--amber);
+    font-weight: 600;
+    cursor: default;
+  }
+
+  /* =========================================================
+     UNIT CONVERTER PANEL (CONTEXT-LOCKED)
+     ========================================================= */
+  .converter-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .converter-panel[hidden] {
+    display: none;
+  }
+
+  .converter-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+
+  .converter-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .converter-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .converter-badge {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--green-text);
+    background: var(--green-dim);
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+
+  .converter-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) 108px;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0;
+  }
+
+  .converter-row label.name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .converter-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* =========================================================
+     RESISTOR & CAPACITOR LISTS
+     ========================================================= */
+  .resistor-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 6px;
+  }
+
+  .resistor-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 88px 32px;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 0;
+  }
+
+  .resistor-row .r-label {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  .r-delete {
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    visibility: hidden;
+  }
+
+  .r-delete.show {
+    visibility: visible;
+  }
+
+  .r-delete:hover {
+    color: var(--red);
+    background: rgba(178, 58, 48, 0.08);
+  }
+
+  .add-resistor-btn {
+    background: transparent;
+    border: 0;
+    color: var(--green-text);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 40px;
+    padding: 6px 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 6px;
+  }
+
+  .add-resistor-btn:hover {
+    background: var(--green-dim);
+  }
+
+  .add-resistor-btn .plus-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--green);
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  /* =========================================================
+     BUTTONS, MESSAGES & RESULTS GRID
+     ========================================================= */
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  button.action-btn {
+    min-height: 42px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .calc-btn {
+    background: var(--green);
+    color: var(--on-green);
+    border: 1px solid var(--green);
+    flex: 1;
+  }
+
+  .calc-btn:hover {
+    background: var(--green-hover);
+    border-color: var(--green-hover);
+  }
+
+  .reset-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line-bright);
+  }
+
+  .reset-btn:hover {
+    color: var(--text);
+    border-color: var(--muted);
+    background: var(--panel-2);
+  }
+
+  .msg {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    min-height: 18px;
+    color: var(--red);
+  }
+
+  .hint {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .calc-section {
+    display: none;
+  }
+
+  .calc-section.active {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .results-panel {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 14px;
+  }
+
+  .result-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .result-label {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .result-value {
+    font-family: var(--mono);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--green-text);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .result-value.sm {
+    font-size: 14.5px;
+    line-height: 1.38;
+  }
+
+  .result-formula {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  /* =========================================================
+     TOAST
+     ========================================================= */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: var(--panel);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 50;
+  }
+
+  .toast.show {
+    opacity: 1;
+  }
+
+  /* =========================================================
+     RESPONSIVE BREAKPOINTS
+     ========================================================= */
+  @media (max-width: 900px) {
+    .app-wrap {
+      grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+      position: static;
+      height: auto;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 16px 14px;
+    }
+
+    .side-note {
+      display: none;
+    }
+
+    .content {
+      padding: 18px 14px 48px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .board {
+      grid-template-columns: 1fr;
+    }
+
+    .schematic-panel {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+    }
+
+    svg.schem {
+      max-width: 110px;
+    }
+
+    .formula-box {
+      border-top: 0;
+      border-left: 1px dashed var(--line-bright);
+      padding-top: 0;
+      padding-left: 14px;
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .row {
+      grid-template-columns: 92px minmax(0, 1fr) 78px;
+      gap: 8px;
+    }
+
+    .row.no-unit {
+      grid-template-columns: 92px minmax(0, 1fr);
+    }
+
+    .converter-row {
+      grid-template-columns: 78px minmax(0, 1fr) 92px;
+      gap: 8px;
+    }
+
+    .resistor-row {
+      grid-template-columns: 38px minmax(0, 1fr) 76px 30px;
+      gap: 6px;
+    }
+  }
+
+  /* =========================================================
+     CIRCUIT DIAGRAMS + MOBILE LAYOUT
+     ========================================================= */
+  .ckt-slot {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .schematic-panel .ckt-slot + .formula-box {
+    border-top: 1px dashed var(--line-bright) !important;
+    padding-top: 12px !important;
+  }
+
+  svg.ckt {
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    display: block;
+    color: var(--muted);
+  }
+
+  svg.ckt .w {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  svg.ckt .box {
+    fill: var(--panel-2);
+  }
+
+  svg.ckt .fillw {
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1;
+  }
+
+  svg.ckt .arr {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  svg.ckt .dot {
+    fill: var(--green);
+  }
+
+  svg.ckt .term {
+    fill: var(--panel);
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+
+  svg.ckt text {
+    fill: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+    stroke: none;
+  }
+
+  svg.ckt text.k {
+    font-weight: 600;
+  }
+
+  svg.ckt text.v {
+    fill: var(--muted);
+  }
+
+  svg.ckt text.a {
+    fill: var(--green-text);
+    font-weight: 600;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .brand-text .author {
+    padding: 0;
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--green);
+  }
+
+  .group-wrap {
+    display: none;
+  }
+
+  .group-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  .gtab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 62px;
+    padding: 6px 2px;
+    border: 1px solid var(--line-bright);
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .gtab svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .gtab.on {
+    background: var(--green-dim);
+    border-color: var(--green);
+    color: var(--green-text);
+  }
+
+  .gtab[aria-expanded="true"] {
+    box-shadow: 0 0 0 2px var(--green);
+  }
+
+  .group-menu-title {
+    padding: 8px 12px 4px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .group-menu {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 100%;
+    margin-top: 6px;
+    background: var(--panel);
+    border: 1px solid var(--line-bright);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 6px;
+  }
+
+  .group-menu[hidden] {
+    display: none;
+  }
+
+  .gitem {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .gitem:hover {
+    background: var(--panel-2);
+  }
+
+  .gitem.on {
+    background: var(--green-dim);
+    color: var(--green-text);
+    font-weight: 700;
+  }
+
+  @media (max-width: 900px) {
+    .sidebar {
+      position: static;
+      height: auto;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 14px;
+    }
+
+    .brand {
+      padding: 0;
+    }
+
+    .brand br {
+      display: none;
+    }
+
+    #side-nav,
+    .side-note {
+      display: none;
+    }
+
+    .group-wrap {
+      display: block;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      margin: -18px -14px 12px;
+      padding: 10px 14px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .schematic-panel {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    svg.schem {
+      max-width: 120px;
+    }
+
+    svg.ckt {
+      max-width: 210px;
+    }
+
+    .schematic-panel {
+      padding: 12px;
+      gap: 8px;
+    }
+
+    .formula-box {
+      border-top: 1px dashed var(--line-bright);
+      border-left: 0;
+      padding: 12px 0 0;
+      text-align: center;
+    }
+
+    .panel {
+      padding: 16px;
+    }
+
+    .content {
+      gap: 16px;
+    }
+
+    .results-grid {
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .result-card {
+      padding: 12px;
+    }
+
+    .result-value {
+      font-size: 17px;
+    }
+
+    .formula-chip {
+      font-size: 12.5px;
+      width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    input[type="text"],
+    select {
+      font-size: 16px;
+    }
+
+  }
+</style>
+</head>
+<body>
+<div class="app-wrap">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12h4l2-5 4 10 3-8 2 3h5"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div>Electronics <br><span class="accent">Calculator</span></div>
+        <div class="author">Er. Gunjan Prajapati</div>
+      </div>
+    </div>
+    <nav id="side-nav" aria-label="Calculators"></nav>
+    <div class="side-note">All calculators update live as you type.</div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="content">
+    <div class="group-wrap" id="group-wrap">
+      <div class="group-tabs" id="group-tabs" aria-label="Calculator groups"></div>
+      <div class="group-menu" id="group-menu" hidden></div>
+    </div>
+
+    <header>
+      <div>
+        <div class="crumb" id="crumb">Basics &amp; Dividers / Voltage Divider</div>
+        <h1 id="calc-title">Voltage Divider</h1>
+      </div>
+      <div class="formula-chip" id="page-footer">Vout = Vs &middot; R2 / (R1 + R2)</div>
+    </header>
+
+    <!-- Context-Locked Unit Converter (shown ONLY on resistor network and capacitor calculators) -->
+    <section class="panel converter-panel" id="unit-converter" aria-label="Unit converter" hidden>
+      <div class="converter-head">
+        <div>
+          <div class="converter-title" id="convert-title">Unit Converter</div>
+          <div class="converter-sub" id="convert-sub">Live unit conversion</div>
+        </div>
+        <span class="converter-badge" id="convert-badge">Resistance Only</span>
+      </div>
+      <div class="converter-row">
+        <label class="name" for="convert-value">Value</label>
+        <input type="text" id="convert-value" inputmode="decimal" placeholder="Enter value" autocomplete="off">
+        <select id="convert-from" aria-label="Convert from"></select>
+      </div>
+      <div class="converter-row">
+        <label class="name" for="convert-result">Result</label>
+        <input type="text" id="convert-result" readonly placeholder="Converted value">
+        <select id="convert-to" aria-label="Convert to"></select>
+      </div>
+      <div class="converter-note" id="convert-note"></div>
+    </section>
+
+    <!-- =========================================================
+         1. VOLTAGE DIVIDER (WITH RECOMMENDED RATING + PACKAGE SIZE)
+         ========================================================= -->
+    <section class="calc-section active" id="calc-vdiv">
+      <div class="board">
+        <div class="panel schematic-panel">
+          <svg class="schem" viewBox="0 0 160 190" xmlns="http://www.w3.org/2000/svg">
+            <text x="55" y="14" text-anchor="middle" class="schem-label">Vs</text>
+            <line x1="55" y1="20" x2="55" y2="34" class="schem-line"/>
+            <polyline class="schem-line" points="55,34 55,40 63,43.67 47,47.33 63,51 47,54.67 63,58.33 55,62 55,68"/>
+            <text x="88" y="55" class="schem-label" font-size="11">R1</text>
+            <line x1="55" y1="68" x2="55" y2="86" class="schem-line"/>
+            <circle cx="55" cy="90" r="3.5" class="schem-node"/>
+            <line x1="58" y1="90" x2="100" y2="90" class="schem-line"/>
+            <text x="106" y="94" class="schem-label" font-size="12">Vout</text>
+            <line x1="55" y1="90" x2="55" y2="108" class="schem-line"/>
+            <polyline class="schem-line" points="55,108 55,114 63,117.67 47,121.33 63,125 47,128.67 63,132.33 55,136 55,142"/>
+            <text x="88" y="129" class="schem-label" font-size="11">R2</text>
+            <line x1="55" y1="142" x2="55" y2="160" class="schem-line"/>
+            <line x1="37" y1="160" x2="73" y2="160" class="schem-line"/>
+            <line x1="43" y1="166" x2="67" y2="166" class="schem-line"/>
+            <line x1="49" y1="172" x2="61" y2="172" class="schem-line"/>
+          </svg>
+          <div class="formula-box">
+            <div class="formula">Vout = Vs &middot; R2 / (R1 + R2)</div>
+            <div class="formula">Rating &ge; 2 &times; P_resistor</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <fieldset>
+            <legend>Enter any three values, leave one blank</legend>
+            <div class="row">
+              <label class="name" for="vdiv-vs">Vs</label>
+              <input type="text" id="vdiv-vs" inputmode="decimal" placeholder="e.g. 12" autocomplete="off">
+              <select id="vdiv-unit-vs">
+                <option value="1">V</option>
+                <option value="0.001">mV</option>
+              </select>
+            </div>
+            <div class="row">
+              <label class="name" for="vdiv-r1">R1</label>
+              <input type="text" id="vdiv-r1" inputmode="decimal" placeholder="e.g. 4.7" autocomplete="off">
+              <select id="vdiv-unit-r1">
+                <option value="1">&Omega;</option>
+                <option value="1000" selected>k&Omega;</option>
+                <option value="1000000">M&Omega;</option>
+                <option value="1000000000">G&Omega;</option>
+              </select>
+            </div>
+            <div class="row">
+              <label class="name" for="vdiv-r2">R2</label>
+              <input type="text" id="vdiv-r2" inputmode="decimal" placeholder="e.g. 10" autocomplete="off">
+              <select id="vdiv-unit-r2">
+                <option value="1">&Omega;</option>
+                <option value="1000" selected>k&Omega;</option>
+                <option value="1000000">M&Omega;</option>
+                <option value="1000000000">G&Omega;</option>
+              </select>
+            </div>
+            <div class="row">
+              <label class="name" for="vdiv-vout">Vout</label>
+              <input type="text" id="vdiv-vout" inputmode="decimal" placeholder="e.g. 5" autocomplete="off">
+              <select id="vdiv-unit-vout">
+                <option value="1">V</option>
+                <option value="0.001">mV</option>
+              </select>
+            </div>
+          </fieldset>
+          <div class="actions">
+            <button class="action-btn calc-btn" id="vdiv-calc" type="button">CALCULATE</button>
+            <button class="action-btn reset-btn" id="vdiv-reset" type="button">RESET</button>
+          </div>
+          <div class="msg" id="vdiv-msg"></div>
+          <div class="hint">Enter any three values. Results, 2&times; power ratings, and SMD/package sizes update automatically.</div>
+        </div>
+      </div>
+
+      <div class="panel results-panel">
+        <div class="results-grid">
+          <div class="result-card">
+            <div class="result-label">Output voltage</div>
+            <div class="result-value" id="vdiv-r-vout">&mdash;</div>
+            <div class="result-formula">Vs&middot;R2/(R1+R2)</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">Divider ratio</div>
+            <div class="result-value" id="vdiv-r-ratio">&mdash;</div>
+            <div class="result-formula">Vout/Vs</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">Current through R1</div>
+            <div class="result-value" id="vdiv-r-ir1">&mdash;</div>
+            <div class="result-formula">Vs/(R1+R2)</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">Current through R2</div>
+            <div class="result-value" id="vdiv-r-ir2">&mdash;</div>
+            <div class="result-formula">Vout/R2</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">Divider current</div>
+            <div class="result-value" id="vdiv-r-idiv">&mdash;</div>
+            <div class="result-formula">Vs/(R1+R2)</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">Power in R1</div>
+            <div class="result-value" id="vdiv-r-pr1">&mdash;</div>
+            <div class="result-formula">I&sup2;&middot;R1</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">Power in R2</div>
+            <div class="result-value" id="vdiv-r-pr2">&mdash;</div>
+            <div class="result-formula">I&sup2;&middot;R2</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">Total resistance</div>
+            <div class="result-value" id="vdiv-r-rtot">&mdash;</div>
+            <div class="result-formula">R1+R2</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">Equivalent resistance</div>
+            <div class="result-value" id="vdiv-r-req">&mdash;</div>
+            <div class="result-formula">R2 (unloaded)</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">Total power</div>
+            <div class="result-value" id="vdiv-r-ptot">&mdash;</div>
+            <div class="result-formula">Vs&middot;I</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">R1 rating &amp; size</div>
+            <div class="result-value sm" id="vdiv-r-r1rating">&mdash;</div>
+            <div class="result-formula">2&times; margin &middot; SMD / package</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">R2 rating &amp; size</div>
+            <div class="result-value sm" id="vdiv-r-r2rating">&mdash;</div>
+            <div class="result-formula">2&times; margin &middot; SMD / package</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. OHM'S LAW
+         ========================================================= -->
+    <section class="calc-section" id="calc-ohm">
+      <div class="board">
+        <div class="panel schematic-panel">
+          <svg class="schem" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+            <text x="80" y="16" text-anchor="middle" class="schem-label" font-size="11">R</text>
+            <polyline class="schem-line" points="30,30 63,30 69,30 72.67,22 76.33,38 80,22 83.67,38 87.33,22 91,30 97,30 130,30"/>
+            <text x="118" y="24" text-anchor="middle" class="schem-label" font-size="11">I &#8594;</text>
+            <line x1="130" y1="30" x2="130" y2="130" class="schem-line"/>
+            <line x1="130" y1="130" x2="94" y2="130" class="schem-line"/>
+            <line x1="86" y1="122" x2="86" y2="138" class="schem-line" stroke-width="1.2"/>
+            <line x1="74" y1="118" x2="74" y2="142" class="schem-line" stroke-width="2.4"/>
+            <line x1="66" y1="130" x2="30" y2="130" class="schem-line"/>
+            <line x1="30" y1="130" x2="30" y2="30" class="schem-line"/>
+            <text x="80" y="150" text-anchor="middle" class="schem-label" font-size="11">V</text>
+          </svg>
+          <div class="formula-box">
+            <div class="formula">V = I &middot; R</div>
+            <div class="formula">P = V &middot; I = I&sup2;&middot;R = V&sup2;/R</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <fieldset>
+            <legend>Enter any two values, leave two blank</legend>
+            <div class="row">
+              <label class="name" for="ohm-v">V</label>
+              <input type="text" id="ohm-v" inputmode="decimal" placeholder="e.g. 12" autocomplete="off">
+              <select id="ohm-unit-v">
+                <option value="1">V</option>
+                <option value="0.001">mV</option>
+              </select>
+            </div>
+            <div class="row">
+              <label class="name" for="ohm-i">I</label>
+              <input type="text" id="ohm-i" inputmode="decimal" placeholder="e.g. 20" autocomplete="off">
+              <select id="ohm-unit-i">
+                <option value="1">A</option>
+                <option value="0.001" selected>mA</option>
+                <option value="0.000001">&micro;A</option>
+              </select>
+            </div>
+            <div class="row">
+              <label class="name" for="ohm-r">R</label>
+              <input type="text" id="ohm-r" inputmode="decimal" placeholder="e.g. 220" autocomplete="off">
+              <select id="ohm-unit-r">
+                <option value="1" selected>&Omega;</option>
+                <option value="1000">k&Omega;</option>
+                <option value="1000000">M&Omega;</option>
+                <option value="1000000000">G&Omega;</option>
+              </select>
+            </div>
+            <div class="row">
+              <label class="name" for="ohm-p">P</label>
+              <input type="text" id="ohm-p" inputmode="decimal" placeholder="e.g. 0.5" autocomplete="off">
+              <select id="ohm-unit-p">
+                <option value="1" selected>W</option>
+                <option value="0.001">mW</option>
+                <option value="1000">kW</option>
+              </select>
+            </div>
+          </fieldset>
+          <div class="actions">
+            <button class="action-btn calc-btn" id="ohm-calc" type="button">CALCULATE</button>
+            <button class="action-btn reset-btn" id="ohm-reset" type="button">RESET</button>
+          </div>
+          <div class="msg" id="ohm-msg"></div>
+          <div class="hint">Enter any two values. The remaining two fields calculate automatically.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. SERIES RESISTORS
+         ========================================================= -->
+    <section class="calc-section" id="calc-series">
+      <div class="board">
+        <div class="panel schematic-panel">
+          <svg class="schem" viewBox="0 0 190 180" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="formula-box">
+            <div class="formula">RT = R1 + R2 + R3 + &hellip;</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <fieldset>
+            <legend>Enter each resistor in the series chain</legend>
+            <div class="resistor-rows" id="series-rows">
+              <div class="resistor-row">
+                <span class="r-label">R1</span>
+                <input type="text" class="r-value" inputmode="decimal" placeholder="Enter resistor" autocomplete="off">
+                <select class="r-unit">
+                  <option value="1">&Omega;</option>
+                  <option value="1000" selected>k&Omega;</option>
+                  <option value="1000000">M&Omega;</option>
+                  <option value="1000000000">G&Omega;</option>
+                </select>
+                <button class="r-delete" type="button" aria-label="Remove R1">&times;</button>
+              </div>
+              <div class="resistor-row">
+                <span class="r-label">R2</span>
+                <input type="text" class="r-value" inputmode="decimal" placeholder="Enter resistor" autocomplete="off">
+                <select class="r-unit">
+                  <option value="1">&Omega;</option>
+                  <option value="1000" selected>k&Omega;</option>
+                  <option value="1000000">M&Omega;</option>
+                  <option value="1000000000">G&Omega;</option>
+                </select>
+                <button class="r-delete" type="button" aria-label="Remove R2">&times;</button>
+              </div>
+            </div>
+            <button class="add-resistor-btn" id="series-add" type="button">
+              <span class="plus-icon">+</span>Add resistor
+            </button>
+          </fieldset>
+          <div class="actions">
+            <button class="action-btn calc-btn" id="series-calc" type="button">CALCULATE</button>
+            <button class="action-btn reset-btn" id="series-clear" type="button">CLEAR</button>
+          </div>
+          <div class="msg" id="series-msg"></div>
+        </div>
+      </div>
+
+      <div class="panel results-panel">
+        <div class="results-grid">
+          <div class="result-card">
+            <div class="result-label">Total resistance</div>
+            <div class="result-value" id="series-total">&mdash;</div>
+            <div class="result-formula">RT = R1 + R2 + &hellip;</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">Display format</div>
+            <div class="result-value sm">
+              <select id="series-format" aria-label="Series result format">
+                <option value="1">&Omega;</option>
+                <option value="1000" selected>k&Omega;</option>
+                <option value="1000000">M&Omega;</option>
+                <option value="1000000000">G&Omega;</option>
+              </select>
+            </div>
+            <div class="result-formula">Output unit scale</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. PARALLEL RESISTORS
+         ========================================================= -->
+    <section class="calc-section" id="calc-parallel">
+      <div class="board">
+        <div class="panel schematic-panel">
+          <svg class="schem" viewBox="0 0 190 160" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="formula-box">
+            <div class="formula">1/RT = 1/R1 + 1/R2 + &hellip;</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <fieldset>
+            <legend>Enter each resistor in the parallel bank</legend>
+            <div class="resistor-rows" id="parallel-rows">
+              <div class="resistor-row">
+                <span class="r-label">R1</span>
+                <input type="text" class="r-value" inputmode="decimal" placeholder="Enter resistor" autocomplete="off">
+                <select class="r-unit">
+                  <option value="1">&Omega;</option>
+                  <option value="1000" selected>k&Omega;</option>
+                  <option value="1000000">M&Omega;</option>
+                  <option value="1000000000">G&Omega;</option>
+                </select>
+                <button class="r-delete" type="button" aria-label="Remove R1">&times;</button>
+              </div>
+              <div class="resistor-row">
+                <span class="r-label">R2</span>
+                <input type="text" class="r-value" inputmode="decimal" placeholder="Enter resistor" autocomplete="off">
+                <select class="r-unit">
+                  <option value="1">&Omega;</option>
+                  <option value="1000" selected>k&Omega;</option>
+                  <option value="1000000">M&Omega;</option>
+                  <option value="1000000000">G&Omega;</option>
+                </select>
+                <button class="r-delete" type="button" aria-label="Remove R2">&times;</button>
+              </div>
+            </div>
+            <button class="add-resistor-btn" id="parallel-add" type="button">
+              <span class="plus-icon">+</span>Add resistor
+            </button>
+          </fieldset>
+          <div class="actions">
+            <button class="action-btn calc-btn" id="parallel-calc" type="button">CALCULATE</button>
+            <button class="action-btn reset-btn" id="parallel-clear" type="button">CLEAR</button>
+          </div>
+          <div class="msg" id="parallel-msg"></div>
+        </div>
+      </div>
+
+      <div class="panel results-panel">
+        <div class="results-grid">
+          <div class="result-card">
+            <div class="result-label">Total resistance</div>
+            <div class="result-value" id="parallel-total">&mdash;</div>
+            <div class="result-formula">1/RT = &Sigma;(1/Rn)</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">Display format</div>
+            <div class="result-value sm">
+              <select id="parallel-format" aria-label="Parallel result format">
+                <option value="1">&Omega;</option>
+                <option value="1000" selected>k&Omega;</option>
+                <option value="1000000">M&Omega;</option>
+                <option value="1000000000">G&Omega;</option>
+              </select>
+            </div>
+            <div class="result-formula">Output unit scale</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. LED RESISTOR CALCULATOR
+         ========================================================= -->
+    <section class="calc-section" id="calc-led">
+      <div class="board">
+        <div class="panel schematic-panel">
+          <svg class="schem" viewBox="0 0 160 190" xmlns="http://www.w3.org/2000/svg">
+            <text x="55" y="14" text-anchor="middle" class="schem-label">Vs</text>
+            <line x1="55" y1="20" x2="55" y2="34" class="schem-line"/>
+            <polyline class="schem-line" points="55,34 55,40 63,43.67 47,47.33 63,51 47,54.67 63,58.33 55,62 55,68"/>
+            <text x="88" y="55" class="schem-label" font-size="11">R</text>
+            <line x1="55" y1="68" x2="55" y2="100" class="schem-line"/>
+            <path class="schem-line" d="M45,100 L65,100 L55,116 Z"/>
+            <line x1="45" y1="116" x2="65" y2="116" class="schem-line" stroke-width="2.2"/>
+            <line x1="58" y1="97" x2="64" y2="91" class="schem-line" stroke-width="1.2"/>
+            <line x1="63" y1="101" x2="69" y2="95" class="schem-line" stroke-width="1.2"/>
+            <text x="88" y="112" class="schem-label" font-size="11">LED</text>
+            <line x1="55" y1="116" x2="55" y2="140" class="schem-line"/>
+            <line x1="37" y1="140" x2="73" y2="140" class="schem-line"/>
+            <line x1="43" y1="146" x2="67" y2="146" class="schem-line"/>
+            <line x1="49" y1="152" x2="61" y2="152" class="schem-line"/>
+          </svg>
+          <div class="formula-box">
+            <div class="formula">R = (Vs &minus; Vf) / If</div>
+            <div class="formula">P = (Vs &minus; Vf) &middot; If</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <fieldset>
+            <legend>Enter supply voltage, LED forward voltage and current</legend>
+            <div class="row">
+              <label class="name" for="led-vs">Vs</label>
+              <input type="text" id="led-vs" inputmode="decimal" placeholder="e.g. 9" autocomplete="off">
+              <select id="led-unit-vs">
+                <option value="1">V</option>
+                <option value="0.001">mV</option>
+              </select>
+            </div>
+            <div class="row no-unit">
+              <label class="name" for="led-color">Colour</label>
+              <select id="led-color">
+                <option value="">Custom Vf</option>
+                <option value="1.2">Infrared (1.2 V)</option>
+                <option value="1.9">Red (1.9 V)</option>
+                <option value="2.0">Orange (2.0 V)</option>
+                <option value="2.1">Yellow (2.1 V)</option>
+                <option value="2.2">Green (2.2 V)</option>
+                <option value="3.1">Pure green (3.1 V)</option>
+                <option value="3.2">Blue (3.2 V)</option>
+                <option value="3.2">White (3.2 V)</option>
+                <option value="3.4">UV / Violet (3.4 V)</option>
+              </select>
+            </div>
+            <div class="row">
+              <label class="name" for="led-vf">Vf</label>
+              <input type="text" id="led-vf" inputmode="decimal" placeholder="e.g. 2" autocomplete="off">
+              <select id="led-unit-vf">
+                <option value="1">V</option>
+                <option value="0.001">mV</option>
+              </select>
+            </div>
+            <div class="row">
+              <label class="name" for="led-if">If</label>
+              <input type="text" id="led-if" inputmode="decimal" placeholder="e.g. 20" autocomplete="off">
+              <select id="led-unit-if">
+                <option value="1">A</option>
+                <option value="0.001" selected>mA</option>
+                <option value="0.000001">&micro;A</option>
+              </select>
+            </div>
+          </fieldset>
+          <div class="actions">
+            <button class="action-btn calc-btn" id="led-calc" type="button">CALCULATE</button>
+            <button class="action-btn reset-btn" id="led-reset" type="button">RESET</button>
+          </div>
+          <div class="msg" id="led-msg"></div>
+          <div class="hint">Pick an LED colour or enter a custom forward voltage.</div>
+        </div>
+      </div>
+
+      <div class="panel results-panel">
+        <div class="results-grid">
+          <div class="result-card">
+            <div class="result-label">Series resistor</div>
+            <div class="result-value" id="led-r-r">&mdash;</div>
+            <div class="result-formula">(Vs&minus;Vf)/If</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">Voltage across R</div>
+            <div class="result-value" id="led-r-vr">&mdash;</div>
+            <div class="result-formula">Vs&minus;Vf</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">Power dissipated</div>
+            <div class="result-value" id="led-r-p">&mdash;</div>
+            <div class="result-formula">(Vs&minus;Vf)&middot;If</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">Recommended rating</div>
+            <div class="result-value" id="led-r-rating">&mdash;</div>
+            <div class="result-formula">1.5&times; safety margin</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const OHM = "\u03A9";
+
+  const groups = {
+    basics: [
+      { key: "vdiv", label: "Voltage Divider" },
+      { key: "ohm", label: "Ohm's Law" },
+      { key: "tol", label: "Tolerance Analysis" }
+    ],
+    passives: [
+      { key: "series", label: "Series Resistors" },
+      { key: "parallel", label: "Parallel Resistors" },
+      { key: "cc", label: "Colour Code" },
+      { key: "capser", label: "Series Capacitors" },
+      { key: "cappar", label: "Parallel Capacitors" }
+    ],
+    power: [
+      { key: "psu", label: "Power Supply" },
+      { key: "batt", label: "Battery Life" },
+      { key: "led", label: "LED Resistor" }
+    ],
+    drivers: [
+      { key: "fet", label: "Transistor & MOSFET" },
+      { key: "relay", label: "Relay Driver" }
+    ],
+    analog: [
+      { key: "opamp", label: "Op-Amp Gain" }
+    ]
+  };
+
+  const groupLabels = {
+    basics: "Basics & Dividers",
+    passives: "Passives & Networks",
+    power: "Power & Loads",
+    drivers: "Drivers & Switches",
+    analog: "Analog & Gain"
+  };
+
+  const sections = {
+    vdiv: document.getElementById("calc-vdiv"),
+    ohm: document.getElementById("calc-ohm"),
+    series: document.getElementById("calc-series"),
+    parallel: document.getElementById("calc-parallel"),
+    led: document.getElementById("calc-led")
+  };
+
+  const pageInfo = {
+    vdiv: { footer: "Vout = Vs \u00D7 R2 / (R1 + R2)" },
+    ohm: { footer: "V = I \u00D7 R \u00B7 P = V \u00D7 I" },
+    series: { footer: "RT = R1 + R2 + R3 + \u2026" },
+    parallel: { footer: "1/RT = 1/R1 + 1/R2 + 1/R3 + \u2026" },
+    led: { footer: "R = (Vs \u2212 Vf) / If" }
+  };
+
+  function formatNumber(n) {
+    if (n === 0) return "0";
+    const abs = Math.abs(n);
+    const raw = (abs >= 1000 || abs < 0.001) ? n.toPrecision(6) : n.toFixed(6);
+    return parseFloat(raw).toString();
+  }
+
+  function autoFormat(value, kind) {
+    if (!Number.isFinite(value)) return "\u2014";
+    const abs = Math.abs(value);
+    let n, unit;
+    if (kind === "voltage") {
+      if (abs < 1 && abs > 0) { n = value * 1000; unit = "mV"; }
+      else { n = value; unit = "V"; }
+    } else if (kind === "resistance") {
+      if (abs >= 1e9) { n = value / 1e9; unit = "G" + OHM; }
+      else if (abs >= 1e6) { n = value / 1e6; unit = "M" + OHM; }
+      else if (abs >= 1e3) { n = value / 1e3; unit = "k" + OHM; }
+      else { n = value; unit = OHM; }
+    } else if (kind === "current") {
+      if (abs < 1e-3 && abs > 0) { n = value * 1e6; unit = "\u00B5A"; }
+      else if (abs < 1) { n = value * 1e3; unit = "mA"; }
+      else { n = value; unit = "A"; }
+    } else if (kind === "power") {
+      if (abs < 1e-3 && abs > 0) { n = value * 1e6; unit = "\u00B5W"; }
+      else if (abs < 1) { n = value * 1e3; unit = "mW"; }
+      else { n = value; unit = "W"; }
+    } else {
+      n = value;
+      unit = "";
+    }
+    const rounded = Math.round(n * 1000) / 1000;
+    return rounded + (unit ? " " + unit : "");
+  }
+
+  function eng(v, sym) {
+    if (!Number.isFinite(v)) return "\u2014";
+    if (v === 0) return "0 " + sym;
+    const prefixes = [
+      [1e-12, "p"], [1e-9, "n"], [1e-6, "\u00B5"], [1e-3, "m"],
+      [1, ""], [1e3, "k"], [1e6, "M"], [1e9, "G"]
+    ];
+    const abs = Math.abs(v);
+    let chosen = prefixes[0];
+    for (const p of prefixes) {
+      if (abs >= p[0] * 0.9995) chosen = p;
+    }
+    return (Math.round((v / chosen[0]) * 1000) / 1000) + " " + chosen[1] + sym;
+  }
+
+  function dur(hours) {
+    const r = x => Math.round(x * 10) / 10;
+    if (hours < 1) return Math.round(hours * 60) + " min";
+    if (hours < 48) return r(hours) + " h";
+    const days = hours / 24;
+    if (days < 730) return r(days) + " days";
+    return r(days / 365) + " years";
+  }
+
+  function opts(list, def) {
+    return list.map((o, i) => `<option value="${o[1]}"${i === (def || 0) ? " selected" : ""}>${o[0]}</option>`).join("");
+  }
+
+  const U = {
+    R: [["m" + OHM, 1e-3], [OHM, 1], ["k" + OHM, 1e3], ["M" + OHM, 1e6]],
+    V: [["V", 1], ["mV", 1e-3]],
+    I: [["A", 1], ["mA", 1e-3], ["\u00B5A", 1e-6]],
+    P: [["W", 1], ["mW", 1e-3]],
+    F: [["pF", 1e-12], ["nF", 1e-9], ["\u00B5F", 1e-6], ["mF", 1e-3]],
+    Q: [["Ah", 1], ["mAh", 1e-3], ["\u00B5Ah", 1e-6]],
+    PCT: [["%", 1]],
+    HZ: [["Hz", 1], ["kHz", 1e3], ["MHz", 1e6]],
+    TH: [["\u00B0C/W", 1]],
+    TC: [["\u00B0C", 1]],
+    T: [["s", 1], ["ms", 1e-3], ["\u00B5s", 1e-6], ["ns", 1e-9]],
+    CG: [["nC", 1e-9], ["pC", 1e-12], ["\u00B5C", 1e-6]]
+  };
+
+  const contentEl = document.querySelector(".content");
+
+  function addSection(key, html, footer, groupKey, label) {
+    const sec = document.createElement("section");
+    sec.className = "calc-section";
+    sec.id = "calc-" + key;
+    sec.innerHTML = html;
+    contentEl.appendChild(sec);
+    sections[key] = sec;
+    pageInfo[key] = { footer };
+    if (!groups[groupKey].some(i => i.key === key)) groups[groupKey].push({ key, label });
+    sec.querySelectorAll("select").forEach(sel => {
+      sel.dataset.d = sel.selectedIndex;
+    });
+    return sec;
+  }
+
+  function formulaBox(list) {
+    return '<div class="formula-box" style="border:none;padding:0">' +
+      list.map(f => `<div class="formula">${f}</div>`).join("") +
+      "</div>";
+  }
+
+  function board(left, legend, rows, extra) {
+    return '<div class="board">' +
+      '<div class="panel schematic-panel">' + left + "</div>" +
+      '<div class="panel"><fieldset><legend>' + legend + "</legend>" + rows + "</fieldset>" + extra + "</div>" +
+      "</div>" +
+      '<div class="panel results-panel"><div class="results-grid"></div></div>';
+  }
+
+  function renderCards(grid, out) {
+    grid.innerHTML = out.map(o =>
+      '<div class="result-card">' +
+      '<div class="result-label">' + o[0] + "</div>" +
+      '<div class="result-value' + (o[1].length > 12 ? " sm" : "") + '">' + o[1] + "</div>" +
+      '<div class="result-formula">' + (o[2] || "") + "</div>" +
+      "</div>"
+    ).join("");
+  }
+
+  const FILL_HINT = '<div class="hint" style="grid-column:1/-1;margin:0">Fill in the required fields to see live results.</div>';
+
+  /* =========================================================
+     CONTEXT-LOCKED UNIT CONVERTER
+     ========================================================= */
+  const converterEl = document.getElementById("unit-converter");
+  const convertTitleEl = document.getElementById("convert-title");
+  const convertSubEl = document.getElementById("convert-sub");
+  const convertBadgeEl = document.getElementById("convert-badge");
+  const convertValueEl = document.getElementById("convert-value");
+  const convertResultEl = document.getElementById("convert-result");
+  const convertFromEl = document.getElementById("convert-from");
+  const convertToEl = document.getElementById("convert-to");
+  const convertNoteEl = document.getElementById("convert-note");
+
+  const resistorNetworkKeys = new Set(["series", "parallel", "cc"]);
+  const capacitorNetworkKeys = new Set(["capser", "cappar"]);
+
+  const converterUnits = {
+    resistance: [
+      { label: OHM, factor: 1 },
+      { label: "k" + OHM, factor: 1e3 },
+      { label: "M" + OHM, factor: 1e6 },
+      { label: "G" + OHM, factor: 1e9 }
+    ],
+    capacitance: [
+      { label: "pF", factor: 1e-12 },
+      { label: "nF", factor: 1e-9 },
+      { label: "\u00B5F", factor: 1e-6 },
+      { label: "F", factor: 1 }
+    ]
+  };
+
+  let activeConverterMode = null;
+
+  function updateConversionValue() {
+    const raw = convertValueEl.value.trim();
+    const num = Number(raw);
+    if (raw === "" || !Number.isFinite(num)) {
+      convertResultEl.value = "";
+      return;
+    }
+    const converted = (num * Number(convertFromEl.value)) / Number(convertToEl.value);
+    convertResultEl.value = Number(converted.toPrecision(10)).toString();
+  }
+
+  function syncUnitConverter(calcKey) {
+    let mode = null;
+    if (resistorNetworkKeys.has(calcKey)) mode = "resistance";
+    else if (capacitorNetworkKeys.has(calcKey)) mode = "capacitance";
+
+    if (!mode) {
+      converterEl.hidden = true;
+      activeConverterMode = null;
+      return;
+    }
+
+    converterEl.hidden = false;
+
+    if (mode !== activeConverterMode) {
+      activeConverterMode = mode;
+      const list = converterUnits[mode];
+      convertFromEl.innerHTML = list.map((u, idx) => `<option value="${u.factor}"${idx === 1 ? " selected" : ""}>${u.label}</option>`).join("");
+      convertToEl.innerHTML = list.map((u, idx) => `<option value="${u.factor}"${idx === 0 ? " selected" : ""}>${u.label}</option>`).join("");
+      convertValueEl.value = "";
+      convertResultEl.value = "";
+
+      if (mode === "resistance") {
+        convertTitleEl.textContent = "Resistance Unit Converter";
+        convertSubEl.textContent = "Locked to resistance units for resistor networks & colour code";
+        convertBadgeEl.textContent = "Resistance Only";
+        convertNoteEl.textContent = "Available units: \u03A9, k\u03A9, M\u03A9, G\u03A9.";
+      } else {
+        convertTitleEl.textContent = "Capacitance Unit Converter";
+        convertSubEl.textContent = "Locked to capacitance units for capacitor networks";
+        convertBadgeEl.textContent = "Capacitance Only";
+        convertNoteEl.textContent = "Available units: pF, nF, \u00B5F, F.";
+      }
+    } else {
+      updateConversionValue();
+    }
+  }
+
+  convertValueEl.addEventListener("input", updateConversionValue);
+  convertFromEl.addEventListener("change", updateConversionValue);
+  convertToEl.addEventListener("change", updateConversionValue);
+
+  /* =========================================================
+     VOLTAGE DIVIDER (WITH RECOMMENDED RATING + PACKAGE SIZE)
+     ========================================================= */
+  (function () {
+    const ids = ["vs", "r1", "r2", "vout"];
+    const inputs = Object.fromEntries(ids.map(id => [id, document.getElementById("vdiv-" + id)]));
+    const units = Object.fromEntries(ids.map(id => [id, document.getElementById("vdiv-unit-" + id)]));
+    const calcBtn = document.getElementById("vdiv-calc");
+    const resetBtn = document.getElementById("vdiv-reset");
+    const msgEl = document.getElementById("vdiv-msg");
+    const fullNames = { vs: "Vs", r1: "R1", r2: "R2", vout: "Vout" };
+
+    const resultEls = {
+      vout: document.getElementById("vdiv-r-vout"),
+      ratio: document.getElementById("vdiv-r-ratio"),
+      ir1: document.getElementById("vdiv-r-ir1"),
+      ir2: document.getElementById("vdiv-r-ir2"),
+      idiv: document.getElementById("vdiv-r-idiv"),
+      pr1: document.getElementById("vdiv-r-pr1"),
+      pr2: document.getElementById("vdiv-r-pr2"),
+      rtot: document.getElementById("vdiv-r-rtot"),
+      req: document.getElementById("vdiv-r-req"),
+      ptot: document.getElementById("vdiv-r-ptot"),
+      r1rating: document.getElementById("vdiv-r-r1rating"),
+      r2rating: document.getElementById("vdiv-r-r2rating")
+    };
+
+    const ratingCatalog = [
+      { w: 0.063, pkg: "0402 / 0603" },
+      { w: 0.1, pkg: "0603" },
+      { w: 0.125, pkg: "0603 / 0805" },
+      { w: 0.25, pkg: "1206" },
+      { w: 0.5, pkg: "1210 / 2010" },
+      { w: 1, pkg: "2512" },
+      { w: 2, pkg: "2512 / Axial 2W" },
+      { w: 3, pkg: "Axial 3W" },
+      { w: 5, pkg: "Through-hole 5W" },
+      { w: 10, pkg: "Through-hole 10W" },
+      { w: 25, pkg: "Through-hole 25W" },
+      { w: 50, pkg: "Through-hole 50W" },
+      { w: 100, pkg: "Through-hole 100W" }
+    ];
+
+    function pickRatingAndPackage(powerWatts) {
+      const required = Math.max(0, powerWatts) * 2;
+      const match = ratingCatalog.find(item => item.w >= required);
+      if (!match) return "> 100 W (Power / Chassis)";
+      return match.w + " W \u00B7 " + match.pkg;
+    }
+
+    function clearHighlight() {
+      ids.forEach(id => inputs[id].classList.remove("calculated"));
+    }
+
+    function setMsg(t) {
+      msgEl.textContent = t || "";
+    }
+
+    function clearResults() {
+      Object.values(resultEls).forEach(el => {
+        el.textContent = "\u2014";
+      });
+    }
+
+    function updateResults(base) {
+      const { vs, r1, r2, vout } = base;
+      const rtot = r1 + r2;
+      const i = vs / rtot;
+      const pr1 = i * i * r1;
+      const pr2 = i * i * r2;
+      const ptot = vs * i;
+
+      resultEls.vout.textContent = autoFormat(vout, "voltage");
+      resultEls.ratio.textContent = Number.isFinite(vout / vs) ? (Math.round((vout / vs) * 10000) / 10000).toString() : "\u2014";
+      resultEls.ir1.textContent = autoFormat(i, "current");
+      resultEls.ir2.textContent = autoFormat(vout / r2, "current");
+      resultEls.idiv.textContent = autoFormat(i, "current");
+      resultEls.pr1.textContent = autoFormat(pr1, "power");
+      resultEls.pr2.textContent = autoFormat(pr2, "power");
+      resultEls.rtot.textContent = autoFormat(rtot, "resistance");
+      resultEls.req.textContent = autoFormat(r2, "resistance");
+      resultEls.ptot.textContent = autoFormat(ptot, "power");
+      resultEls.r1rating.textContent = pickRatingAndPackage(pr1);
+      resultEls.r2rating.textContent = pickRatingAndPackage(pr2);
+    }
+
+    function calculate() {
+      setMsg("");
+      let blanks = ids.filter(id => inputs[id].value.trim() === "");
+      const prev = ids.filter(id => inputs[id].classList.contains("calculated"));
+      if (prev.length) {
+        if (blanks.length === 0) {
+          blanks = prev;
+        } else {
+          prev.forEach(id => {
+            inputs[id].value = "";
+            inputs[id].classList.remove("calculated");
+          });
+          blanks = ids.filter(id => inputs[id].value.trim() === "");
+        }
+      }
+
+      if (blanks.length !== 1) {
+        clearHighlight();
+        clearResults();
+        if (blanks.length === 0) setMsg("Leave one field blank to solve for it.");
+        return;
+      }
+
+      const target = blanks[0];
+      const base = {};
+      for (const id of ids) {
+        if (id === target) continue;
+        const raw = inputs[id].value.trim();
+        const num = parseFloat(raw);
+        if (raw === "" || !Number.isFinite(num)) {
+          setMsg("Enter a valid number for " + fullNames[id] + ".");
+          return;
+        }
+        base[id] = num * parseFloat(units[id].value);
+      }
+
+      if (base.r1 !== undefined && base.r1 <= 0) {
+        setMsg("R1 must be greater than 0.");
+        return;
+      }
+      if (base.r2 !== undefined && base.r2 <= 0) {
+        setMsg("R2 must be greater than 0.");
+        return;
+      }
+
+      let resultBase;
+      try {
+        if (target === "vout") {
+          resultBase = (base.vs * base.r2) / (base.r1 + base.r2);
+        } else if (target === "vs") {
+          resultBase = (base.vout * (base.r1 + base.r2)) / base.r2;
+        } else if (target === "r2") {
+          const denom = base.vs - base.vout;
+          if (denom === 0) throw new Error("Vs and Vout cannot be equal.");
+          if (denom < 0) throw new Error("Vout cannot exceed Vs.");
+          resultBase = (base.vout * base.r1) / denom;
+          if (resultBase <= 0) throw new Error("Check Vs and Vout values.");
+        } else if (target === "r1") {
+          if (base.vout === 0) throw new Error("Vout cannot be 0 when solving R1.");
+          resultBase = (base.r2 * (base.vs - base.vout)) / base.vout;
+          if (resultBase <= 0) throw new Error("Check Vs and Vout values.");
+        }
+      } catch (err) {
+        setMsg(err.message);
+        clearResults();
+        return;
+      }
+
+      if (!Number.isFinite(resultBase)) {
+        setMsg("Result is undefined for these values.");
+        clearResults();
+        return;
+      }
+
+      const display = resultBase / parseFloat(units[target].value);
+      clearHighlight();
+      inputs[target].value = formatNumber(display);
+      inputs[target].classList.add("calculated");
+      base[target] = resultBase;
+      updateResults(base);
+    }
+
+    function resetAll() {
+      ids.forEach(id => {
+        inputs[id].value = "";
+      });
+      units.vs.value = "1";
+      units.vout.value = "1";
+      units.r1.value = "1000";
+      units.r2.value = "1000";
+      clearHighlight();
+      setMsg("");
+      clearResults();
+    }
+
+    ids.forEach(id => {
+      inputs[id].addEventListener("input", () => {
+        inputs[id].classList.remove("calculated");
+        setMsg("");
+      });
+      inputs[id].addEventListener("keydown", e => {
+        if (e.key === "Enter") calculate();
+      });
+      units[id].addEventListener("change", () => {
+        inputs[id].classList.remove("calculated");
+      });
+    });
+
+    calcBtn.addEventListener("click", calculate);
+    resetBtn.addEventListener("click", resetAll);
+  })();
+
+  /* =========================================================
+     OHM'S LAW
+     ========================================================= */
+  (function () {
+    const ids = ["v", "i", "r", "p"];
+    const inputs = Object.fromEntries(ids.map(id => [id, document.getElementById("ohm-" + id)]));
+    const units = Object.fromEntries(ids.map(id => [id, document.getElementById("ohm-unit-" + id)]));
+    const calcBtn = document.getElementById("ohm-calc");
+    const resetBtn = document.getElementById("ohm-reset");
+    const msgEl = document.getElementById("ohm-msg");
+    const fullNames = { v: "V", i: "I", r: "R", p: "P" };
+
+    function clearHighlight() {
+      ids.forEach(id => inputs[id].classList.remove("calculated"));
+    }
+
+    function setMsg(t) {
+      msgEl.textContent = t || "";
+    }
+
+    function calculate() {
+      setMsg("");
+      let blanks = ids.filter(id => inputs[id].value.trim() === "");
+      const prev = ids.filter(id => inputs[id].classList.contains("calculated"));
+      if (prev.length) {
+        if (blanks.length === 0) {
+          blanks = prev;
+        } else {
+          prev.forEach(id => {
+            inputs[id].value = "";
+            inputs[id].classList.remove("calculated");
+          });
+          blanks = ids.filter(id => inputs[id].value.trim() === "");
+        }
+      }
+
+      if (blanks.length !== 2) {
+        clearHighlight();
+        if (blanks.length < 2) setMsg("Leave two fields blank to solve for them.");
+        return;
+      }
+
+      const known = ids.filter(id => !blanks.includes(id));
+      const base = {};
+      for (const id of known) {
+        const raw = inputs[id].value.trim();
+        const num = parseFloat(raw);
+        if (raw === "" || !Number.isFinite(num)) {
+          setMsg("Enter a valid number for " + fullNames[id] + ".");
+          return;
+        }
+        base[id] = num * parseFloat(units[id].value);
+      }
+
+      const key = known.slice().sort().join(",");
+      const out = {};
+      try {
+        if (key === "i,v") {
+          if (base.i === 0) throw new Error("I cannot be 0 when solving R.");
+          out.r = base.v / base.i;
+          out.p = base.v * base.i;
+        } else if (key === "r,v") {
+          if (base.r <= 0) throw new Error("R must be greater than 0.");
+          out.i = base.v / base.r;
+          out.p = (base.v * base.v) / base.r;
+        } else if (key === "p,v") {
+          if (base.v === 0) throw new Error("V cannot be 0 when solving I.");
+          out.i = base.p / base.v;
+          out.r = (base.v * base.v) / base.p;
+        } else if (key === "i,r") {
+          out.v = base.i * base.r;
+          out.p = base.i * base.i * base.r;
+        } else if (key === "i,p") {
+          if (base.i === 0) throw new Error("I cannot be 0 when solving V.");
+          out.v = base.p / base.i;
+          out.r = base.p / (base.i * base.i);
+        } else if (key === "p,r") {
+          if (base.r <= 0 || base.p < 0) throw new Error("R must be positive and P non-negative.");
+          out.i = Math.sqrt(base.p / base.r);
+          out.v = Math.sqrt(base.p * base.r);
+        }
+      } catch (err) {
+        setMsg(err.message);
+        return;
+      }
+
+      const outKeys = Object.keys(out);
+      for (const k of outKeys) {
+        if (!Number.isFinite(out[k])) {
+          setMsg("Result is undefined for these values.");
+          return;
+        }
+      }
+
+      clearHighlight();
+      outKeys.forEach(k => {
+        const display = out[k] / parseFloat(units[k].value);
+        inputs[k].value = formatNumber(display);
+        inputs[k].classList.add("calculated");
+      });
+    }
+
+    function resetAll() {
+      ids.forEach(id => {
+        inputs[id].value = "";
+      });
+      units.v.value = "1";
+      units.i.value = "0.001";
+      units.r.value = "1";
+      units.p.value = "1";
+      clearHighlight();
+      setMsg("");
+    }
+
+    ids.forEach(id => {
+      inputs[id].addEventListener("input", () => {
+        inputs[id].classList.remove("calculated");
+        setMsg("");
+      });
+      inputs[id].addEventListener("keydown", e => {
+        if (e.key === "Enter") calculate();
+      });
+      units[id].addEventListener("change", () => {
+        inputs[id].classList.remove("calculated");
+      });
+    });
+
+    calcBtn.addEventListener("click", calculate);
+    resetBtn.addEventListener("click", resetAll);
+  })();
+
+  /* =========================================================
+     LED RESISTOR CALCULATOR
+     ========================================================= */
+  (function () {
+    const ids = ["vs", "vf", "if"];
+    const inputs = Object.fromEntries(ids.map(id => [id, document.getElementById("led-" + id)]));
+    const units = Object.fromEntries(ids.map(id => [id, document.getElementById("led-unit-" + id)]));
+    const calcBtn = document.getElementById("led-calc");
+    const resetBtn = document.getElementById("led-reset");
+    const colorSel = document.getElementById("led-color");
+    const msgEl = document.getElementById("led-msg");
+    const fullNames = { vs: "Vs", vf: "Vf", if: "If" };
+
+    const resultEls = {
+      r: document.getElementById("led-r-r"),
+      vr: document.getElementById("led-r-vr"),
+      p: document.getElementById("led-r-p"),
+      rating: document.getElementById("led-r-rating")
+    };
+    const ratings = [0.063, 0.125, 0.25, 0.5, 1, 2, 3, 5, 10];
+
+    function setMsg(t) {
+      msgEl.textContent = t || "";
+    }
+
+    function clearResults() {
+      Object.values(resultEls).forEach(el => {
+        el.textContent = "\u2014";
+      });
+    }
+
+    function calculate() {
+      setMsg("");
+      const base = {};
+      for (const id of ids) {
+        const raw = inputs[id].value.trim();
+        const num = parseFloat(raw);
+        if (raw === "" || !Number.isFinite(num)) {
+          setMsg("Enter a valid number for " + fullNames[id] + ".");
+          return;
+        }
+        base[id] = num * parseFloat(units[id].value);
+      }
+
+      if (base.if <= 0) {
+        setMsg("If must be greater than 0.");
+        return;
+      }
+      if (base.vs <= base.vf) {
+        setMsg("Vs must be greater than Vf.");
+        return;
+      }
+
+      const vr = base.vs - base.vf;
+      const r = vr / base.if;
+      const p = vr * base.if;
+      const needed = p * 1.5;
+      const rating = ratings.find(w => w >= needed) || "> 10 W";
+
+      resultEls.r.textContent = autoFormat(r, "resistance");
+      resultEls.vr.textContent = autoFormat(vr, "voltage");
+      resultEls.p.textContent = autoFormat(p, "power");
+      resultEls.rating.textContent = typeof rating === "number" ? rating + " W" : rating;
+    }
+
+    function resetAll() {
+      ids.forEach(id => {
+        inputs[id].value = "";
+      });
+      units.vs.value = "1";
+      units.vf.value = "1";
+      units.if.value = "0.001";
+      colorSel.value = "";
+      setMsg("");
+      clearResults();
+    }
+
+    colorSel.addEventListener("change", () => {
+      if (!colorSel.value) return;
+      inputs.vf.value = colorSel.value;
+      units.vf.value = "1";
+      setMsg("");
+      if (inputs.vs.value.trim() && inputs["if"].value.trim()) calculate();
+    });
+
+    inputs.vf.addEventListener("input", () => {
+      colorSel.value = "";
+    });
+    units.vf.addEventListener("change", () => {
+      colorSel.value = "";
+    });
+
+    ids.forEach(id => {
+      inputs[id].addEventListener("input", () => setMsg(""));
+      inputs[id].addEventListener("keydown", e => {
+        if (e.key === "Enter") calculate();
+      });
+    });
+
+    calcBtn.addEventListener("click", calculate);
+    resetBtn.addEventListener("click", resetAll);
+  })();
+
+  /* =========================================================
+     SERIES & PARALLEL RESISTOR LISTS
+     ========================================================= */
+  function createResistorListCalc(prefix, mode) {
+    const rowsContainer = document.getElementById(prefix + "-rows");
+    const addBtn = document.getElementById(prefix + "-add");
+    const calcBtn = document.getElementById(prefix + "-calc");
+    const clearBtn = document.getElementById(prefix + "-clear");
+    const msgEl = document.getElementById(prefix + "-msg");
+    const totalEl = document.getElementById(prefix + "-total");
+    const formatSelect = document.getElementById(prefix + "-format");
+
+    function setMsg(t) {
+      msgEl.textContent = t || "";
+    }
+
+    function renumber() {
+      const rows = rowsContainer.querySelectorAll(".resistor-row");
+      rows.forEach((row, idx) => {
+        row.querySelector(".r-label").textContent = "R" + (idx + 1);
+        row.querySelector(".r-delete").setAttribute("aria-label", "Remove R" + (idx + 1));
+      });
+      const showDelete = rows.length > 2;
+      rows.forEach(row => row.querySelector(".r-delete").classList.toggle("show", showDelete));
+    }
+
+    function addRow() {
+      const row = document.createElement("div");
+      row.className = "resistor-row";
+      row.innerHTML =
+        '<span class="r-label">R</span>' +
+        '<input type="text" class="r-value" inputmode="decimal" placeholder="Enter resistor" autocomplete="off">' +
+        '<select class="r-unit"><option value="1">' + OHM + '</option><option value="1000" selected>k' + OHM + '</option><option value="1000000">M' + OHM + '</option><option value="1000000000">G' + OHM + "</option></select>" +
+        '<button class="r-delete" type="button" aria-label="Remove resistor">&times;</button>';
+      rowsContainer.appendChild(row);
+      renumber();
+    }
+
+    rowsContainer.addEventListener("click", e => {
+      const del = e.target.closest(".r-delete");
+      if (!del || rowsContainer.querySelectorAll(".resistor-row").length <= 2) return;
+      del.closest(".resistor-row").remove();
+      renumber();
+      setMsg("");
+      calculate();
+    });
+
+    rowsContainer.addEventListener("input", () => {
+      setMsg("");
+    });
+
+    rowsContainer.addEventListener("keydown", e => {
+      if (e.key === "Enter" && e.target.classList.contains("r-value")) calculate();
+    });
+
+    formatSelect.addEventListener("change", calculate);
+    addBtn.addEventListener("click", addRow);
+
+    function calculate() {
+      setMsg("");
+      const rows = [...rowsContainer.querySelectorAll(".resistor-row")];
+      const values = [];
+      for (let i = 0; i < rows.length; i++) {
+        const raw = rows[i].querySelector(".r-value").value.trim();
+        if (raw === "") {
+          totalEl.textContent = "\u2014";
+          return;
+        }
+        const num = parseFloat(raw);
+        if (!Number.isFinite(num) || num <= 0) {
+          setMsg("Enter a positive value for R" + (i + 1) + ".");
+          totalEl.textContent = "\u2014";
+          return;
+        }
+        values.push(num * parseFloat(rows[i].querySelector(".r-unit").value));
+      }
+
+      const totalBase = mode === "series"
+        ? values.reduce((acc, v) => acc + v, 0)
+        : 1 / values.reduce((acc, v) => acc + (1 / v), 0);
+
+      if (!Number.isFinite(totalBase)) {
+        setMsg("Result is undefined.");
+        totalEl.textContent = "\u2014";
+        return;
+      }
+
+      const display = totalBase / parseFloat(formatSelect.value);
+      totalEl.textContent = formatNumber(display) + " " + formatSelect.selectedOptions[0].textContent;
+    }
+
+    function clearAll() {
+      const rows = [...rowsContainer.querySelectorAll(".resistor-row")];
+      rows.forEach((row, idx) => {
+        if (idx < 2) {
+          row.querySelector(".r-value").value = "";
+          row.querySelector(".r-unit").value = "1000";
+        } else {
+          row.remove();
+        }
+      });
+      renumber();
+      formatSelect.value = "1000";
+      setMsg("");
+      totalEl.textContent = "\u2014";
+    }
+
+    calcBtn.addEventListener("click", calculate);
+    clearBtn.addEventListener("click", clearAll);
+    renumber();
+  }
+
+  createResistorListCalc("series", "series");
+  createResistorListCalc("parallel", "parallel");
+
+  /* =========================================================
+     GENERIC LIVE CALCULATOR BUILDER
+     ========================================================= */
+  function buildCalc(key, cfg) {
+    let rowsHtml = "";
+    cfg.fields.forEach(f => {
+      const id = key + "-" + f.id;
+      if (f.sel) {
+        rowsHtml += `<div class="row no-unit" data-f="${f.id}"><label class="name" for="${id}">${f.label}</label><select id="${id}">${opts(f.sel, f.d)}</select></div>`;
+      } else {
+        rowsHtml += `<div class="row" data-f="${f.id}"><label class="name" for="${id}">${f.label}</label>` +
+          `<input type="text" id="${id}" inputmode="decimal" placeholder="${f.ph || ""}" autocomplete="off">` +
+          `<select id="${id}-u">${opts(U[f.u], f.d)}</select></div>`;
+      }
+    });
+
+    const extra = '<div class="actions"><button class="action-btn reset-btn" type="button" style="flex:1">RESET</button></div>' +
+      '<div class="msg"></div>' +
+      '<div class="hint">' + (cfg.hint || "Results update live as you type.") + "</div>";
+
+    const sec = addSection(key, board(formulaBox(cfg.formulas), cfg.legend, rowsHtml, extra), cfg.footer, cfg.group, cfg.title);
+    const grid = sec.querySelector(".results-grid");
+    const msgEl = sec.querySelector(".msg");
+    const el = id => document.getElementById(key + "-" + id);
+
+    function run() {
+      const v = {};
+      let missing = false;
+      let bad = null;
+      msgEl.textContent = "";
+
+      cfg.fields.forEach(f => {
+        if (f.sel) v[f.id] = el(f.id).value;
+      });
+
+      cfg.fields.forEach(f => {
+        const show = !f.when || f.when(v);
+        sec.querySelector(`[data-f="${f.id}"]`).style.display = show ? "" : "none";
+        if (f.sel || !show) return;
+
+        const raw = el(f.id).value.trim();
+        if (raw === "") {
+          if (!f.opt) missing = true;
+          else if (f.dv !== undefined) v[f.id] = f.dv;
+          return;
+        }
+        const num = Number(raw);
+        if (!Number.isFinite(num)) {
+          bad = "Enter a valid number for " + f.label.replace(/<[^>]+>/g, "") + ".";
+          return;
+        }
+        v[f.id] = num * parseFloat(el(f.id + "-u").value);
+      });
+
+      if (bad) {
+        msgEl.textContent = bad;
+        grid.innerHTML = "";
+        return;
+      }
+      if (missing) {
+        grid.innerHTML = FILL_HINT;
+        return;
+      }
+
+      try {
+        renderCards(grid, cfg.calc(v));
+      } catch (err) {
+        msgEl.textContent = err.message;
+        grid.innerHTML = "";
+      }
+    }
+
+    sec.addEventListener("input", run);
+    sec.addEventListener("change", run);
+    sec.querySelector(".reset-btn").addEventListener("click", () => {
+      sec.querySelectorAll("input").forEach(i => { i.value = ""; });
+      sec.querySelectorAll("select").forEach(s => { s.selectedIndex = +s.dataset.d; });
+      run();
+    });
+    run();
+  }
+
+  /* =========================================================
+     TOLERANCE ANALYSIS (BASICS & DIVIDERS)
+     ========================================================= */
+  buildCalc("tol", {
+    group: "basics",
+    title: "Tolerance Analysis",
+    legend: "Worst-case divider output with resistor tolerance",
+    formulas: [
+      "Vmin = Vs&middot;R2(1&minus;t) / [R1(1+t) + R2(1&minus;t)]",
+      "Vmax = Vs&middot;R2(1+t) / [R1(1&minus;t) + R2(1+t)]"
+    ],
+    footer: "Vmin / Vmax for \u00B1t resistor tolerance",
+    fields: [
+      { id: "vs", label: "Vs", u: "V", ph: "e.g. 5" },
+      { id: "r1", label: "R1", u: "R", d: 2, ph: "e.g. 10" },
+      { id: "r2", label: "R2", u: "R", d: 2, ph: "e.g. 10" },
+      { id: "t", label: "Tolerance", sel: [["0.1 %", "0.1"], ["0.25 %", "0.25"], ["0.5 %", "0.5"], ["1 %", "1"], ["2 %", "2"], ["5 %", "5"], ["10 %", "10"]], d: 3 }
+    ],
+    calc(v) {
+      if (v.r1 <= 0 || v.r2 <= 0) throw new Error("R1 and R2 must be greater than 0.");
+      const t = parseFloat(v.t) / 100;
+      const nom = (v.vs * v.r2) / (v.r1 + v.r2);
+      const lo = (v.vs * v.r2 * (1 - t)) / (v.r1 * (1 + t) + v.r2 * (1 - t));
+      const hi = (v.vs * v.r2 * (1 + t)) / (v.r1 * (1 - t) + v.r2 * (1 + t));
+      const dev = nom === 0
+        ? "\u2014"
+        : "\u2212" + (((nom - lo) / Math.abs(nom)) * 100).toFixed(2) + "% / +" + (((hi - nom) / Math.abs(nom)) * 100).toFixed(2) + "%";
+      const rng = r => eng(r * (1 - t), OHM) + " \u2013 " + eng(r * (1 + t), OHM);
+      return [
+        ["Nominal Vout", eng(nom, "V"), "Vs&middot;R2/(R1+R2)"],
+        ["Minimum Vout", eng(lo, "V"), "R1 high, R2 low"],
+        ["Maximum Vout", eng(hi, "V"), "R1 low, R2 high"],
+        ["Output spread", dev, "vs nominal"],
+        ["R1 range", rng(v.r1), "\u00B1" + v.t + "%"],
+        ["R2 range", rng(v.r2), "\u00B1" + v.t + "%"]
+      ];
+    }
+  });
+
+  /* =========================================================
+     POWER SUPPLY CALCULATOR (POWER & LOADS)
+     ========================================================= */
+  buildCalc("psu", {
+    group: "power",
+    title: "Power Supply",
+    legend: "Linear regulator or buck converter loss, duty cycle & currents",
+    formulas: [
+      "LDO: Pd = (Vin &minus; Vout)&middot;Iout + Vin&middot;Iq",
+      "Buck: D = Vout / Vin \u00B7 Ploss = Pout&middot;(1/&eta; &minus; 1)"
+    ],
+    footer: "LDO & Buck dissipation, duty cycle D, efficiency & currents",
+    fields: [
+      { id: "m", label: "Topology", sel: [["Linear (LDO)", "ldo"], ["Buck Converter", "buck"]] },
+      { id: "vin", label: "Vin", u: "V", ph: "e.g. 12" },
+      { id: "vout", label: "Vout", u: "V", ph: "e.g. 5" },
+      { id: "io", label: "Iout", u: "I", d: 1, ph: "e.g. 500" },
+      { id: "iq", label: "Iq", u: "I", d: 2, opt: 1, ph: "optional", when: v => v.m === "ldo" },
+      { id: "eff", label: "Efficiency", u: "PCT", opt: 1, dv: 90, ph: "default 90%", when: v => v.m === "buck" },
+      { id: "vsw", label: "Switch drop", u: "V", d: 1, opt: 1, ph: "optional", when: v => v.m === "buck" },
+      { id: "vd", label: "Diode/LS drop", u: "V", d: 1, opt: 1, ph: "optional", when: v => v.m === "buck" },
+      { id: "th", label: "&theta;JA", u: "TH", opt: 1, ph: "optional \u00B0C/W" },
+      { id: "ta", label: "Ambient", u: "TC", opt: 1, dv: 25, ph: "default 25 \u00B0C" }
+    ],
+    calc(v) {
+      if (v.vin <= 0 || v.vout <= 0 || v.io <= 0) {
+        throw new Error("Vin, Vout, and Iout must be greater than 0.");
+      }
+      const ldo = v.m === "ldo";
+      if (ldo && v.vout >= v.vin) {
+        throw new Error("Vin must be higher than Vout for a linear regulator.");
+      }
+      if (!ldo && v.vout > v.vin) {
+        throw new Error("Vin must be greater than or equal to Vout for a buck converter.");
+      }
+
+      const po = v.vout * v.io;
+      const out = [];
+
+      if (ldo) {
+        const iq = v.iq || 0;
+        const iin = v.io + iq;
+        const pin = v.vin * iin;
+        const pd = pin - po;
+        const eff = (po / pin) * 100;
+        out.push(
+          ["Power dissipation", eng(pd, "W"), "(Vin&minus;Vout)&middot;Iout + Vin&middot;Iq"],
+          ["Efficiency", eff.toFixed(1) + " %", "Pout / Pin"],
+          ["Output current", eng(v.io, "A"), "Load current"],
+          ["Input current", eng(iin, "A"), "Iout + Iq"],
+          ["Output power", eng(po, "W"), "Vout &middot; Iout"],
+          ["Input power", eng(pin, "W"), "Vin &middot; Iin"]
+        );
+        if (v.th !== undefined) {
+          out.push(
+            ["Temp. rise", (pd * v.th).toFixed(1) + " \u00B0C", "Pd &middot; &theta;JA"],
+            ["Junction temp.", (v.ta + pd * v.th).toFixed(1) + " \u00B0C", "Ta + &Delta;T"]
+          );
+        }
+      } else {
+        if (v.eff <= 0 || v.eff > 100) {
+          throw new Error("Efficiency must be between 0% and 100%.");
+        }
+        const eta = v.eff / 100;
+        const pin = po / eta;
+        const ploss = pin - po;
+        const iinAvg = pin / v.vin;
+        const dIdeal = v.vout / v.vin;
+        const vsw = v.vsw || 0;
+        const vd = v.vd || 0;
+        const dActual = (vsw + vd) > 0
+          ? Math.min(100, Math.max(0, ((v.vout + vd) / Math.max(0.001, v.vin - vsw + vd)) * 100))
+          : dIdeal * 100;
+
+        out.push(
+          ["Duty cycle (ideal)", (dIdeal * 100).toFixed(1) + " %", "Vout / Vin"],
+          ["Duty cycle (drops)", dActual.toFixed(1) + " %", "(Vout+Vd)/(Vin&minus;Vsw+Vd)"],
+          ["Power loss", eng(ploss, "W"), "Pout &middot; (1/&eta; &minus; 1)"],
+          ["Efficiency", v.eff.toFixed(1) + " %", "Pout / Pin"],
+          ["Output current", eng(v.io, "A"), "Load current"],
+          ["Avg. input current", eng(iinAvg, "A"), "Pin / Vin"],
+          ["Output power", eng(po, "W"), "Vout &middot; Iout"],
+          ["Input power", eng(pin, "W"), "Pout / &eta;"]
+        );
+        if (v.th !== undefined) {
+          out.push(
+            ["Temp. rise", (ploss * v.th).toFixed(1) + " \u00B0C", "Ploss &middot; &theta;JA"],
+            ["Junction temp.", (v.ta + ploss * v.th).toFixed(1) + " \u00B0C", "Ta + &Delta;T"]
+          );
+        }
+      }
+
+      return out;
+    }
+  });
+
+  /* =========================================================
+     BATTERY LIFE (POWER & LOADS)
+     ========================================================= */
+  buildCalc("batt", {
+    group: "power",
+    title: "Battery Life",
+    legend: "Battery capacity and load current profile",
+    formulas: [
+      "Iavg = Ia&middot;D + Isleep&middot;(1&minus;D)",
+      "Runtime = Capacity &times; Usable / Iavg"
+    ],
+    footer: "Runtime = Usable Capacity / Average Current",
+    hint: "Include sleep current and active duty cycle for pulsed or MCU loads.",
+    fields: [
+      { id: "cap", label: "Capacity", u: "Q", d: 1, ph: "e.g. 2000" },
+      { id: "ia", label: "Active I", u: "I", d: 1, ph: "e.g. 20" },
+      { id: "is", label: "Sleep I", u: "I", d: 2, opt: 1, ph: "optional" },
+      { id: "duty", label: "Active %", u: "PCT", opt: 1, dv: 100, ph: "default 100%" },
+      { id: "der", label: "Usable %", u: "PCT", opt: 1, dv: 80, ph: "default 80%" }
+    ],
+    calc(v) {
+      if (v.cap <= 0 || v.ia <= 0) {
+        throw new Error("Capacity and active current must be greater than 0.");
+      }
+      if (v.duty < 0 || v.duty > 100 || v.der <= 0 || v.der > 100) {
+        throw new Error("Percentages must be within valid bounds.");
+      }
+      const d = v.duty / 100;
+      const avg = v.ia * d + (v.is || 0) * (1 - d);
+      if (avg <= 0) throw new Error("Average current must be greater than 0.");
+      const usable = (v.cap * v.der) / 100;
+      const hours = usable / avg;
+      return [
+        ["Estimated runtime", dur(hours), "Usable / Iavg"],
+        ["Total hours", (Math.round(hours * 10) / 10) + " h", "At average load"],
+        ["Average current", eng(avg, "A"), "Ia&middot;D + Is&middot;(1&minus;D)"],
+        ["Usable capacity", eng(usable, "Ah"), "Capacity &times; Usable %"]
+      ];
+    }
+  });
+
+  /* =========================================================
+     TRANSISTOR & MOSFET CALCULATOR (DRIVERS & SWITCHES)
+     ========================================================= */
+  buildCalc("fet", {
+    group: "drivers",
+    title: "Transistor & MOSFET",
+    legend: "BJT base resistor or MOSFET gate resistor & switching losses",
+    formulas: [
+      "BJT: Rb = (Vdrv &minus; Vbe) / (Ic / hFE_forced)",
+      "MOSFET: Rg = (Vdrv &minus; Vgth) / Ipeak \u00B7 Pcond = I&sup2;&middot;Rds(on) \u00B7 Psw = 0.5&middot;Vds&middot;Id&middot;(tr+tf)&middot;fsw"
+    ],
+    footer: "BJT Rb, MOSFET Rg, conduction loss & switching loss",
+    fields: [
+      { id: "m", label: "Device", sel: [["MOSFET (Switch)", "mosfet"], ["BJT (Base Drive)", "bjt"]] },
+      { id: "vdrv", label: "Drive V", u: "V", ph: "e.g. 10 or 5" },
+      { id: "vgth", label: "Vplateau/th", u: "V", opt: 1, dv: 3.5, ph: "default 3.5 V", when: v => v.m === "mosfet" },
+      { id: "ipeak", label: "Peak gate I", u: "I", d: 0, opt: 1, dv: 0.5, ph: "default 0.5 A", when: v => v.m === "mosfet" },
+      { id: "rds", label: "Rds(on)", u: "R", d: 0, opt: 1, ph: "e.g. 25 m\u03A9", when: v => v.m === "mosfet" },
+      { id: "vds", label: "Drain Vds", u: "V", opt: 1, ph: "e.g. 24", when: v => v.m === "mosfet" },
+      { id: "idrain", label: "Drain Id", u: "I", d: 0, opt: 1, ph: "e.g. 3", when: v => v.m === "mosfet" },
+      { id: "fsw", label: "Freq. fsw", u: "HZ", d: 1, opt: 1, ph: "e.g. 50 kHz", when: v => v.m === "mosfet" },
+      { id: "tsw", label: "tr + tf", u: "T", d: 3, opt: 1, ph: "e.g. 60 ns", when: v => v.m === "mosfet" },
+      { id: "vbe", label: "Vbe(sat)", u: "V", opt: 1, dv: 0.7, ph: "default 0.7 V", when: v => v.m === "bjt" },
+      { id: "ic", label: "Collector Ic", u: "I", d: 1, when: v => v.m === "bjt" },
+      { id: "hfe", label: "Forced hFE", u: "PCT", opt: 1, dv: 20, ph: "default 20 (sat)", when: v => v.m === "bjt" }
+    ],
+    calc(v) {
+      if (v.vdrv <= 0) throw new Error("Drive voltage must be greater than 0.");
+
+      if (v.m === "bjt") {
+        if (v.ic <= 0) throw new Error("Collector current Ic must be greater than 0.");
+        if (v.hfe <= 0) throw new Error("Forced gain must be greater than 0.");
+        const vdrop = v.vdrv - v.vbe;
+        if (vdrop <= 0) throw new Error("Drive voltage must exceed Vbe.");
+        const ib = v.ic / v.hfe;
+        const rb = vdrop / ib;
+        const prb = (vdrop * vdrop) / rb;
+        return [
+          ["Base resistor Rb", eng(rb, OHM), "(Vdrv&minus;Vbe) / Ib"],
+          ["Base current Ib", eng(ib, "A"), "Ic / forced gain (" + v.hfe + ")"],
+          ["Rb power", eng(prb, "W"), "(Vdrv&minus;Vbe)&sup2; / Rb"]
+        ];
+      }
+
+      const out = [];
+      if (v.ipeak > 0 && v.vdrv > v.vgth) {
+        const rg = (v.vdrv - v.vgth) / v.ipeak;
+        out.push(["Gate resistor Rg", eng(rg, OHM), "(Vdrv&minus;Vplateau)/Ipeak"]);
+      }
+
+      let pcond = null;
+      if (v.rds !== undefined && v.idrain !== undefined) {
+        if (v.rds < 0 || v.idrain < 0) throw new Error("Rds(on) and Id cannot be negative.");
+        pcond = v.idrain * v.idrain * v.rds;
+        out.push(["Conduction loss", eng(pcond, "W"), "Id&sup2; &middot; Rds(on)"]);
+      }
+
+      let psw = null;
+      if (v.vds !== undefined && v.idrain !== undefined && v.fsw !== undefined && v.tsw !== undefined) {
+        if (v.fsw < 0 || v.tsw < 0) throw new Error("Frequency and switching time must be non-negative.");
+        psw = 0.5 * v.vds * v.idrain * v.tsw * v.fsw;
+        out.push(["Switching loss", eng(psw, "W"), "0.5&middot;Vds&middot;Id&middot;(tr+tf)&middot;fsw"]);
+      }
+
+      if (pcond !== null && psw !== null) {
+        out.push(["Total MOSFET loss", eng(pcond + psw, "W"), "Pcond + Psw"]);
+      }
+
+      if (!out.length) {
+        throw new Error("Enter Rds(on) + Id, or Vds + Id + fsw + (tr+tf).");
+      }
+      return out;
+    }
+  });
+
+  /* =========================================================
+     RELAY DRIVER CALCULATOR (DRIVERS & SWITCHES)
+     ========================================================= */
+  buildCalc("relay", {
+    group: "drivers",
+    title: "Relay Driver",
+    legend: "Coil current, base resistor & transistor rating selection",
+    formulas: [
+      "Icoil = Vcoil / Rcoil",
+      "Rb = (Vdrv &minus; Vbe) / (Icoil / overdrive)"
+    ],
+    footer: "Coil current, base resistor Rb & transistor selection",
+    hint: "Use a flyback diode across the relay coil. Overdrive factor 5\u201310 ensures hard BJT saturation.",
+    fields: [
+      { id: "vcoil", label: "Coil V", u: "V", ph: "e.g. 12" },
+      { id: "rcoil", label: "Coil R", u: "R", d: 1, ph: "e.g. 400 \u03A9" },
+      { id: "vdrv", label: "Driver V", u: "V", ph: "e.g. 5 or 3.3" },
+      { id: "vbe", label: "Vbe(sat)", u: "V", opt: 1, dv: 0.7, ph: "default 0.7 V" },
+      { id: "od", label: "Overdrive", u: "PCT", opt: 1, dv: 10, ph: "default 10 (sat)" },
+      { id: "vsafe", label: "Safety margin", u: "PCT", opt: 1, dv: 50, ph: "default 50% Vce/Ic" }
+    ],
+    calc(v) {
+      if (v.vcoil <= 0 || v.rcoil <= 0 || v.vdrv <= 0) {
+        throw new Error("Coil voltage, coil resistance, and driver voltage must be greater than 0.");
+      }
+      const vdrop = v.vdrv - v.vbe;
+      if (vdrop <= 0) {
+        throw new Error("Driver voltage must exceed Vbe.");
+      }
+      const od = Math.max(1, v.od || 10);
+      const margin = 1 + Math.max(0, v.vsafe || 50) / 100;
+
+      const icoil = v.vcoil / v.rcoil;
+      const pcoil = v.vcoil * icoil;
+      const ib = icoil / od;
+      const rb = vdrop / ib;
+      const minVceo = v.vcoil * margin;
+      const minIc = icoil * margin;
+
+      let suggestion = "General NPN (e.g. 2N2222 / BC337)";
+      if (icoil > 0.8 || v.vcoil > 40) {
+        suggestion = "Power NPN / Logic N-MOSFET";
+      } else if (icoil > 0.3) {
+        suggestion = "Medium NPN (e.g. BD139 / TIP122)";
+      }
+
+      return [
+        ["Coil current", eng(icoil, "A"), "Vcoil / Rcoil"],
+        ["Coil power", eng(pcoil, "W"), "Vcoil &middot; Icoil"],
+        ["Base resistor Rb", eng(rb, OHM), "(Vdrv&minus;Vbe) / Ib"],
+        ["Base current Ib", eng(ib, "A"), "Icoil / " + od],
+        ["Min. Vceo rating", eng(minVceo, "V"), (margin * 100).toFixed(0) + "% of Vcoil"],
+        ["Min. Ic rating", eng(minIc, "A"), (margin * 100).toFixed(0) + "% of Icoil"],
+        ["Suggested device", suggestion, "Includes flyback diode"]
+      ];
+    }
+  });
+
+  /* =========================================================
+     OP-AMP GAIN (ANALOG & GAIN)
+     ========================================================= */
+  buildCalc("opamp", {
+    group: "analog",
+    title: "Op-Amp Gain",
+    legend: "Choose configuration and enter feedback resistors",
+    formulas: [
+      "Inverting: G = &minus;Rf / Rin",
+      "Non-inverting: G = 1 + Rf / Rg"
+    ],
+    footer: "Closed-loop gain, dB, output swing & bandwidth",
+    fields: [
+      { id: "m", label: "Config", sel: [["Inverting", "inv"], ["Non-inverting", "non"]] },
+      { id: "rin", label: "Rin / Rg", u: "R", d: 2, ph: "e.g. 10" },
+      { id: "rf", label: "Rf", u: "R", d: 2, ph: "e.g. 100" },
+      { id: "vin", label: "Vin", u: "V", opt: 1, ph: "optional" },
+      { id: "vcc", label: "\u00B1Vsupply", u: "V", opt: 1, ph: "optional clip limit" },
+      { id: "gbw", label: "GBW", u: "HZ", d: 2, opt: 1, ph: "optional" }
+    ],
+    calc(v) {
+      if (v.rin <= 0 || v.rf <= 0) throw new Error("Resistors must be greater than 0.");
+      const inv = v.m === "inv";
+      const g = inv ? -v.rf / v.rin : 1 + (v.rf / v.rin);
+      const out = [
+        ["Gain", (Math.round(g * 1000) / 1000) + " V/V", inv ? "&minus;Rf/Rin" : "1 + Rf/Rg"],
+        ["Gain (dB)", (20 * Math.log10(Math.abs(g))).toFixed(2) + " dB", "20&middot;log|G|"]
+      ];
+      if (v.vin !== undefined) {
+        let vo = g * v.vin;
+        let note = "G &middot; Vin";
+        if (v.vcc !== undefined && Math.abs(vo) > Math.abs(v.vcc)) {
+          vo = Math.sign(vo) * Math.abs(v.vcc);
+          note = "Clipped at \u00B1" + Math.abs(v.vcc) + " V";
+        }
+        out.push(["Output voltage", eng(vo, "V"), note]);
+      }
+      if (v.gbw !== undefined) {
+        out.push(["Bandwidth (\u22123 dB)", eng(v.gbw / Math.abs(g), "Hz"), "GBW / |G|"]);
+      }
+      if (inv) {
+        out.push(["Input impedance", eng(v.rin, OHM), "Rin"]);
+      }
+      return out;
+    }
+  });
+
+  /* =========================================================
+     SERIES & PARALLEL CAPACITORS (PASSIVES & NETWORKS)
+     ========================================================= */
+  function buildCapList(key, mode) {
+    const series = mode === "series";
+    const left = formulaBox([series ? "1/CT = 1/C1 + 1/C2 + &hellip;" : "CT = C1 + C2 + &hellip;"]);
+    const body = board(
+      left,
+      series ? "Enter each capacitor in the series chain" : "Enter each capacitor in the parallel bank",
+      '<div class="resistor-rows"></div>',
+      '<button class="add-resistor-btn" type="button"><span class="plus-icon">+</span> Add capacitor</button>' +
+      '<div class="actions" style="margin-top:8px"><button class="action-btn reset-btn" type="button" style="flex:1">CLEAR</button></div><div class="msg"></div>'
+    );
+    const sec = addSection(
+      key,
+      body,
+      series ? "1/CT = 1/C1 + 1/C2 + &hellip;" : "CT = C1 + C2 + &hellip;",
+      "passives",
+      series ? "Series Capacitors" : "Parallel Capacitors"
+    );
+    const rowsEl = sec.querySelector(".resistor-rows");
+    const msgEl = sec.querySelector(".msg");
+    const grid = sec.querySelector(".results-grid");
+
+    function renumber() {
+      const rows = [...rowsEl.querySelectorAll(".resistor-row")];
+      rows.forEach((r, i) => {
+        r.querySelector(".r-label").textContent = "C" + (i + 1);
+        r.querySelector(".r-delete").classList.toggle("show", rows.length > 2);
+      });
+    }
+
+    function addRow() {
+      const r = document.createElement("div");
+      r.className = "resistor-row";
+      r.innerHTML = '<span class="r-label"></span>' +
+        '<input type="text" class="r-value" inputmode="decimal" placeholder="Enter capacitor" autocomplete="off">' +
+        '<select class="r-unit">' + opts(U.F, 2) + "</select>" +
+        '<button class="r-delete" type="button" aria-label="Remove capacitor">&times;</button>';
+      rowsEl.appendChild(r);
+      renumber();
+    }
+
+    function run() {
+      msgEl.textContent = "";
+      const vals = [];
+      let missing = false;
+      const rows = [...rowsEl.querySelectorAll(".resistor-row")];
+      for (let i = 0; i < rows.length; i++) {
+        const raw = rows[i].querySelector(".r-value").value.trim();
+        if (raw === "") {
+          missing = true;
+          continue;
+        }
+        const num = Number(raw);
+        if (!Number.isFinite(num) || num <= 0) {
+          msgEl.textContent = "Enter a positive value for C" + (i + 1) + ".";
+          grid.innerHTML = "";
+          return;
+        }
+        vals.push(num * parseFloat(rows[i].querySelector(".r-unit").value));
+      }
+      if (missing) {
+        grid.innerHTML = FILL_HINT;
+        return;
+      }
+      const total = series
+        ? 1 / vals.reduce((acc, c) => acc + (1 / c), 0)
+        : vals.reduce((acc, c) => acc + c, 0);
+      renderCards(grid, [["Total capacitance", eng(total, "F"), series ? "1/CT = &Sigma;(1/Cn)" : "CT = &Sigma;Cn"]]);
+    }
+
+    addRow();
+    addRow();
+    sec.querySelector(".add-resistor-btn").addEventListener("click", () => { addRow(); run(); });
+    rowsEl.addEventListener("click", e => {
+      if (e.target.classList.contains("r-delete") && rowsEl.children.length > 2) {
+        e.target.closest(".resistor-row").remove();
+        renumber();
+        run();
+      }
+    });
+    sec.addEventListener("input", run);
+    sec.addEventListener("change", run);
+    sec.querySelector(".reset-btn").addEventListener("click", () => {
+      [...rowsEl.children].forEach((r, i) => {
+        if (i < 2) {
+          r.querySelector(".r-value").value = "";
+          r.querySelector(".r-unit").selectedIndex = 2;
+        } else {
+          r.remove();
+        }
+      });
+      renumber();
+      run();
+    });
+    run();
+  }
+
+  buildCapList("capser", "series");
+  buildCapList("cappar", "parallel");
+
+  /* =========================================================
+     RESISTOR COLOUR CODE (PASSIVES & NETWORKS)
+     ========================================================= */
+  (function () {
+    const DIG = [
+      ["Black", "#111111"], ["Brown", "#7b4a1e"], ["Red", "#d32f2f"],
+      ["Orange", "#f57c00"], ["Yellow", "#f2d600"], ["Green", "#2e9e44"],
+      ["Blue", "#1e63c8"], ["Violet", "#7e3fb0"], ["Grey", "#8a8f94"],
+      ["White", "#f5f5f5"]
+    ];
+    const MULT = DIG.map((c, i) => [c[0], c[1], i]).concat([["Gold", "#c9a227", -1], ["Silver", "#b8bcc2", -2]]);
+    const TOL = [
+      ["Brown", "#7b4a1e", 1], ["Red", "#d32f2f", 2], ["Green", "#2e9e44", 0.5],
+      ["Blue", "#1e63c8", 0.25], ["Violet", "#7e3fb0", 0.1], ["Grey", "#8a8f94", 0.05],
+      ["Gold", "#c9a227", 5], ["Silver", "#b8bcc2", 10]
+    ];
+    const TCO = [
+      ["Black", "#111111", 250], ["Brown", "#7b4a1e", 100], ["Red", "#d32f2f", 50],
+      ["Orange", "#f57c00", 15], ["Yellow", "#f2d600", 25], ["Blue", "#1e63c8", 10],
+      ["Violet", "#7e3fb0", 5]
+    ];
+    const ML = ["1", "10", "100", "1k", "10k", "100k", "1M", "10M", "100M", "1G"];
+    const mlab = e => (e === -1 ? "0.1" : e === -2 ? "0.01" : ML[e]);
+
+    const oD = DIG.map((c, i) => `<option value="${i}">${c[0]} (${i})</option>`).join("");
+    const oM = MULT.map((c, i) => `<option value="${i}">${c[0]} (&times;${mlab(c[2])})</option>`).join("");
+    const oT = TOL.map((c, i) => `<option value="${i}">${c[0]} (&plusmn;${c[2]}%)</option>`).join("");
+    const oC = TCO.map((c, i) => `<option value="${i}">${c[0]} (${c[2]} ppm)</option>`).join("");
+
+    const rowNoU = (id, l, inner) => `<div class="row no-unit" data-f="${id}"><label class="name" for="cc-${id}">${l}</label>${inner}</div>`;
+    const sel = (id, o) => `<select id="cc-${id}">${o}</select>`;
+
+    const rows =
+      rowNoU("n", "Bands", sel("n", '<option value="4">4 bands</option><option value="5">5 bands</option><option value="6">6 bands</option>')) +
+      rowNoU("d1", "Band 1", sel("d1", oD)) +
+      rowNoU("d2", "Band 2", sel("d2", oD)) +
+      rowNoU("d3", "Band 3", sel("d3", oD)) +
+      rowNoU("m", "Multiplier", sel("m", oM)) +
+      rowNoU("t", "Tolerance", sel("t", oT)) +
+      rowNoU("tc", "Temp. coeff.", sel("tc", oC)) +
+      '<div class="row"><label class="name" for="cc-val">Value</label>' +
+      '<input type="text" id="cc-val" inputmode="decimal" placeholder="type value to find bands" autocomplete="off">' +
+      '<select id="cc-u">' + opts(U.R, 2) + "</select></div>";
+
+    const left = '<svg class="cc-resistor" viewBox="0 0 240 70" xmlns="http://www.w3.org/2000/svg">' +
+      '<line x1="4" y1="35" x2="236" y2="35" class="schem-line"/>' +
+      '<rect x="30" y="12" width="180" height="46" rx="18" fill="#e3d3a6" stroke="#9a8b62"/>' +
+      '<g id="cc-bands"></g></svg>' +
+      formulaBox(["Value = (D1 D2 [D3]) &times; Multiplier"]);
+
+    const sec = addSection(
+      "cc",
+      board(left, "Pick band colours, or enter a resistance value", rows,
+        '<div class="actions"><button class="action-btn reset-btn" type="button" style="flex:1">RESET</button></div><div class="msg"></div><div class="hint" id="cc-note">Pick band colours to decode, or type a value to find bands.</div>'),
+      "Digits \u00D7 multiplier, \u00B1 tolerance",
+      "passives",
+      "Colour Code"
+    );
+
+    const $ = id => sec.querySelector("#cc-" + id);
+    const grid = sec.querySelector(".results-grid");
+    const msgEl = sec.querySelector(".msg");
+    const noteEl = $("note");
+    const DEF = { n: "4", d1: 4, d2: 7, d3: 0, m: 2, t: 6, tc: 1 };
+
+    function setDefaults() {
+      Object.keys(DEF).forEach(k => { $(k).value = DEF[k]; });
+      $("val").value = "";
+      $("u").selectedIndex = 2;
+    }
+
+    function update() {
+      const n = +$("n").value;
+      const nd = n === 4 ? 2 : 3;
+      sec.querySelector('[data-f="d3"]').style.display = nd === 3 ? "" : "none";
+      sec.querySelector('[data-f="tc"]').style.display = n === 6 ? "" : "none";
+
+      const dg = [];
+      const cols = [];
+      for (let i = 1; i <= nd; i++) {
+        const idx = +$("d" + i).value;
+        dg.push(idx);
+        cols.push(DIG[idx][1]);
+      }
+
+      const mu = MULT[+$("m").value];
+      cols.push(mu[1]);
+      const val = Number(dg.join("") + "e" + mu[2]);
+      const tol = TOL[+$("t").value];
+
+      let svg = "";
+      cols.forEach((c, i) => {
+        svg += `<rect x="${50 + 20 * i}" y="12" width="9" height="46" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width=".6"/>`;
+      });
+      svg += `<rect x="160" y="12" width="9" height="46" fill="${tol[1]}" stroke="rgba(0,0,0,.35)" stroke-width=".6"/>`;
+
+      const out = [
+        ["Resistance", eng(val, OHM), dg.join("") + " &times; " + mlab(mu[2])],
+        ["Tolerance", "\u00B1" + tol[2] + " %", tol[0]],
+        ["Range", eng(val * (1 - tol[2] / 100), OHM) + " \u2013 " + eng(val * (1 + tol[2] / 100), OHM), "min \u2013 max"]
+      ];
+
+      if (n === 6) {
+        const tc = TCO[+$("tc").value];
+        svg += `<rect x="182" y="12" width="9" height="46" fill="${tc[1]}" stroke="rgba(0,0,0,.35)" stroke-width=".6"/>`;
+        out.push(["Temp. coeff.", tc[2] + " ppm/\u00B0C", tc[0]]);
+      }
+
+      $("bands").innerHTML = svg;
+      renderCards(grid, out);
+    }
+
+    function reverse() {
+      msgEl.textContent = "";
+      noteEl.textContent = "";
+      const raw = $("val").value.trim();
+      if (raw === "") return;
+      const v = Number(raw) * parseFloat($("u").value);
+      if (!(v > 0) || !Number.isFinite(v)) {
+        msgEl.textContent = "Enter a positive resistance value.";
+        return;
+      }
+      const nd = +$("n").value === 4 ? 2 : 3;
+      let exp = Math.floor(Math.log10(v)) - (nd - 1);
+      let mant = Math.round(v / Math.pow(10, exp));
+      if (mant >= Math.pow(10, nd)) {
+        mant = Math.round(mant / 10);
+        exp++;
+      }
+      if (mant < Math.pow(10, nd - 1)) {
+        mant *= 10;
+        exp--;
+      }
+      if (exp < -2 || exp > 9) {
+        msgEl.textContent = "Value is outside standard colour band range.";
+        return;
+      }
+      String(mant).split("").forEach((d, i) => {
+        $("d" + (i + 1)).value = d;
+      });
+      $("m").value = exp >= 0 ? exp : (exp === -1 ? 10 : 11);
+      const exact = Number(mant + "e" + exp);
+      if (exact !== v) {
+        noteEl.textContent = "Nearest " + nd + "-digit value: " + eng(exact, OHM) + ".";
+      }
+      update();
+    }
+
+    sec.addEventListener("change", e => {
+      const id = e.target.id;
+      if ((id === "cc-n" || id === "cc-u") && $("val").value.trim()) reverse();
+      else if (id !== "cc-u") update();
+    });
+    sec.addEventListener("input", e => {
+      if (e.target.id === "cc-val") reverse();
+    });
+    sec.querySelector(".reset-btn").addEventListener("click", () => {
+      setDefaults();
+      msgEl.textContent = "";
+      noteEl.textContent = "Pick band colours to decode, or type a value to find bands.";
+      update();
+    });
+
+    setDefaults();
+    update();
+  })();
+
+  /* =========================================================
+     CIRCUIT DIAGRAMS FOR SERIES/PARALLEL R & C
+     ========================================================= */
+  (function () {
+    const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const resH = (xc, y) => {
+      let p = `M${xc - 24} ${y}H${xc - 18}`;
+      for (let k = 1; k < 6; k++) p += `L${xc - 18 + 6 * k} ${y + (k % 2 ? -7 : 7)}`;
+      return p + `L${xc + 18} ${y}H${xc + 24}`;
+    };
+    const resV = (x, yc) => {
+      let p = `M${x} ${yc - 24}V${yc - 18}`;
+      for (let k = 1; k < 6; k++) p += `L${x + (k % 2 ? -7 : 7)} ${yc - 18 + 6 * k}`;
+      return p + `L${x} ${yc + 18}V${yc + 24}`;
+    };
+    const capH = (xc, y) => `M${xc - 24} ${y}H${xc - 4}M${xc - 4} ${y - 13}V${y + 13}M${xc + 4} ${y - 13}V${y + 13}M${xc + 4} ${y}H${xc + 24}`;
+    const capV = (x, yc) => `M${x} ${yc - 24}V${yc - 4}M${x - 13} ${yc - 4}H${x + 13}M${x - 13} ${yc + 4}H${x + 13}M${x} ${yc + 4}V${yc + 24}`;
+    const wrap = (w, h, label, body) => `<svg class="net" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+    const dot = (x, y) => `<circle class="dot" cx="${x}" cy="${y}" r="4"/>`;
+
+    function readRows(sec, pre) {
+      return [...sec.querySelectorAll(".resistor-row")].map((r, i) => {
+        const v = r.querySelector(".r-value").value.trim();
+        const u = r.querySelector(".r-unit");
+        return {
+          name: r.querySelector(".r-label").textContent.trim() || (pre + (i + 1)),
+          val: v ? v + " " + u.options[u.selectedIndex].text : ""
+        };
+      });
+    }
+
+    function seriesSvg(rows, cap) {
+      const n = rows.length;
+      const step = 72;
+      const x = 64;
+      const top = 16;
+      const c0 = top + 44;
+      const cy = i => c0 + step * i;
+      const bot = cy(n - 1) + 24 + 44;
+      let d = `M${x} ${top}V${c0 - 24}`;
+      let t = "";
+      rows.forEach((r, i) => {
+        d += cap ? capV(x, cy(i)) : resV(x, cy(i));
+        if (i < n - 1) d += `M${x} ${cy(i) + 24}V${cy(i + 1) - 24}`;
+        t += `<text class="k" x="${x + 24}" y="${cy(i) - 2}">${esc(r.name)}</text>` +
+          (r.val ? `<text class="v" x="${x + 24}" y="${cy(i) + 14}">${esc(r.val)}</text>` : "");
+      });
+      d += `M${x} ${cy(n - 1) + 24}V${bot}`;
+      return wrap(234, bot + 16, "Series network diagram", `<path d="${d}"/>${dot(x, top)}${dot(x, bot)}${t}` +
+        `<text class="v" x="${x + 10}" y="${top + 4}">A</text><text class="v" x="${x + 10}" y="${bot + 4}">B</text>`);
+    }
+
+    function parallelSvg(rows, cap) {
+      const n = rows.length;
+      const step = 64;
+      const xL = 56;
+      const xR = 178;
+      const xc = 117;
+      const y0 = 44;
+      const y = i => y0 + step * i;
+      const yl = y(n - 1);
+      const ym = (y0 + yl) / 2;
+      const h = yl + 44;
+      let d = `M${xL} ${y0}V${yl}M${xR} ${y0}V${yl}M10 ${ym}H${xL}M${xR} ${ym}H224`;
+      let t = "";
+      let dots = dot(10, ym) + dot(224, ym);
+      rows.forEach((r, i) => {
+        d += `M${xL} ${y(i)}H${xc - 24}` + (cap ? capH(xc, y(i)) : resH(xc, y(i))) + `M${xc + 24} ${y(i)}H${xR}`;
+        dots += dot(xL, y(i)) + dot(xR, y(i));
+        t += `<text x="${xc}" y="${y(i) - 16}" text-anchor="middle"><tspan class="k">${esc(r.name)}</tspan>` +
+          (r.val ? `<tspan class="v" dx="6">${esc(r.val)}</tspan>` : "") + "</text>";
+      });
+      return wrap(234, h, "Parallel network diagram", `<path d="${d}"/>${dots}${t}` +
+        `<text class="v" x="10" y="${ym - 10}">A</text><text class="v" x="224" y="${ym - 10}" text-anchor="end">B</text>`);
+    }
+
+    function attachNet(key, cap, mode) {
+      const sec = sections[key];
+      const panel = sec.querySelector(".schematic-panel");
+      const slot = document.createElement("div");
+      slot.className = "net-slot";
+      const oldSvg = panel.querySelector("svg.schem");
+      if (oldSvg) oldSvg.replaceWith(slot);
+      else panel.insertBefore(slot, panel.firstChild);
+
+      const pre = cap ? "C" : "R";
+      const render = () => {
+        slot.innerHTML = (mode === "series" ? seriesSvg : parallelSvg)(readRows(sec, pre), cap);
+      };
+      render();
+      ["input", "change"].forEach(ev => sec.addEventListener(ev, render));
+      sec.addEventListener("click", () => setTimeout(render, 0));
+      new MutationObserver(render).observe(sec.querySelector(".resistor-rows"), { childList: true });
+    }
+
+    attachNet("series", false, "series");
+    attachNet("parallel", false, "parallel");
+    attachNet("capser", true, "series");
+    attachNet("cappar", true, "parallel");
+  })();
+
+  /* =========================================================
+     NTC THERMISTOR (ANALOG & GAIN) - BETA MODEL
+     ========================================================= */
+  (function () {
+    const TU = [["\u00B0C", "C"], ["K", "K"], ["\u00B0F", "F"]];
+    const toK = (x, u) => (u === "C" ? x + 273.15 : u === "F" ? (x - 32) * 5 / 9 + 273.15 : x);
+    const fromK = (k, u) => (u === "C" ? k - 273.15 : u === "F" ? (k - 273.15) * 9 / 5 + 32 : k);
+    const r2 = x => Math.round(x * 100) / 100;
+
+    const DEF = { m: "r2t", r0: "10", r0u: 2, beta: "3950", t0: "25", t0u: 0 };
+
+    const left =
+      '<svg class="schem" viewBox="0 0 160 170" xmlns="http://www.w3.org/2000/svg">' +
+        '<line x1="55" y1="14" x2="55" y2="40" class="schem-line"/>' +
+        '<rect x="43" y="40" width="24" height="70" class="schem-line"/>' +
+        '<line x1="55" y1="110" x2="55" y2="136" class="schem-line"/>' +
+        '<polyline class="schem-line" points="26,118 38,118 72,32 84,32"/>' +
+        '<text x="92" y="80" class="schem-label" font-size="11">NTC</text>' +
+        '<text x="14" y="136" class="schem-label" font-size="11">&#8722;t&#176;</text>' +
+      "</svg>" +
+      formulaBox([
+        "1/T = 1/T<sub>0</sub> + (1/&beta;)&middot;ln(R/R<sub>0</sub>)",
+        "T = 1 / [1/T<sub>0</sub> + ln(R/R<sub>0</sub>)/&beta;]",
+        "R = R<sub>0</sub>&middot;exp[&beta;(1/T &minus; 1/T<sub>0</sub>)]"
+      ]);
+
+    const rows =
+      '<div class="row no-unit" data-f="m"><label class="name" for="ntc-m">Mode</label>' +
+        '<select id="ntc-m"><option value="r2t">Resistance &rarr; Temp</option><option value="t2r">Temp &rarr; Resistance</option></select></div>' +
+      '<div class="row" data-f="r0"><label class="name" for="ntc-r0">Nominal R<sub>0</sub></label>' +
+        '<input type="text" id="ntc-r0" inputmode="decimal" placeholder="e.g. 10" autocomplete="off">' +
+        '<select id="ntc-r0-u">' + opts(U.R, DEF.r0u) + "</select></div>" +
+      '<div class="row" data-f="beta"><label class="name" for="ntc-beta">Beta &beta;</label>' +
+        '<input type="text" id="ntc-beta" inputmode="decimal" placeholder="e.g. 3950" autocomplete="off">' +
+        '<select id="ntc-beta-u"><option value="1">K</option></select></div>' +
+      '<div class="row" data-f="t0"><label class="name" for="ntc-t0">Nominal T<sub>0</sub></label>' +
+        '<input type="text" id="ntc-t0" inputmode="decimal" placeholder="e.g. 25" autocomplete="off">' +
+        '<select id="ntc-t0-u">' + opts(TU, DEF.t0u) + "</select></div>" +
+      '<div class="row" data-f="r"><label class="name" for="ntc-r">Resistance R</label>' +
+        '<input type="text" id="ntc-r" inputmode="decimal" placeholder="e.g. 10" autocomplete="off">' +
+        '<select id="ntc-r-u">' + opts(U.R, 2) + "</select></div>" +
+      '<div class="row" data-f="t"><label class="name" for="ntc-t">Temperature T</label>' +
+        '<input type="text" id="ntc-t" inputmode="decimal" placeholder="e.g. 50" autocomplete="off">' +
+        '<select id="ntc-t-u">' + opts(TU, 0) + "</select></div>";
+
+    const extra =
+      '<div class="actions"><button class="action-btn reset-btn" type="button" style="flex:1">RESET</button></div>' +
+      '<div class="msg"></div>' +
+      '<div class="hint">Defaults: R<sub>0</sub> = 10 k&Omega;, &beta; = 3950 K, T<sub>0</sub> = 25 &deg;C. The Beta model is most accurate close to T<sub>0</sub>; for wide ranges use the Steinhart&ndash;Hart coefficients from the datasheet.</div>';
+
+    const sec = addSection(
+      "ntc",
+      board(left, "Beta model: choose direction and enter the thermistor parameters", rows, extra),
+      "1/T = 1/T\u2080 + (1/\u03B2)\u00B7ln(R/R\u2080)",
+      "analog",
+      "NTC Thermistor"
+    );
+
+    const $ = id => sec.querySelector("#ntc-" + id);
+    const grid = sec.querySelector(".results-grid");
+    const msgEl = sec.querySelector(".msg");
+
+    function setDefaults() {
+      $("m").value = DEF.m;
+      $("r0").value = DEF.r0;
+      $("r0-u").selectedIndex = DEF.r0u;
+      $("beta").value = DEF.beta;
+      $("t0").value = DEF.t0;
+      $("t0-u").selectedIndex = DEF.t0u;
+      $("r").value = "";
+      $("r-u").selectedIndex = 2;
+      $("t").value = "";
+      $("t-u").selectedIndex = 0;
+    }
+
+    function readNum(id) {
+      const raw = $(id).value.trim();
+      if (raw === "") return null;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function run() {
+      msgEl.textContent = "";
+      const mode = $("m").value;
+      sec.querySelector('[data-f="r"]').style.display = mode === "r2t" ? "" : "none";
+      sec.querySelector('[data-f="t"]').style.display = mode === "t2r" ? "" : "none";
+
+      const need = [
+        ["r0", "R\u2080"],
+        ["beta", "\u03B2"],
+        ["t0", "T\u2080"],
+        [mode === "r2t" ? "r" : "t", mode === "r2t" ? "Resistance R" : "Temperature T"]
+      ];
+      let missing = false;
+      for (const [id, name] of need) {
+        const n = readNum(id);
+        if (n === null) { missing = true; continue; }
+        if (Number.isNaN(n)) {
+          msgEl.textContent = "Enter a valid number for " + name + ".";
+          grid.innerHTML = "";
+          return;
+        }
+      }
+      if (missing) {
+        grid.innerHTML = FILL_HINT;
+        return;
+      }
+
+      const R0 = readNum("r0") * parseFloat($("r0-u").value);
+      const beta = readNum("beta");
+      const T0 = toK(readNum("t0"), $("t0-u").value);
+
+      try {
+        if (!(R0 > 0)) throw new Error("R\u2080 must be greater than 0.");
+        if (!(beta > 0)) throw new Error("\u03B2 must be greater than 0.");
+        if (!(T0 > 0)) throw new Error("T\u2080 must be above absolute zero (0 K).");
+
+        let R, T;
+        if (mode === "r2t") {
+          R = readNum("r") * parseFloat($("r-u").value);
+          if (!(R > 0)) throw new Error("Resistance R must be greater than 0.");
+          T = 1 / (1 / T0 + Math.log(R / R0) / beta);
+          if (!(T > 0) || !Number.isFinite(T)) throw new Error("No valid temperature for this resistance and \u03B2.");
+        } else {
+          T = toK(readNum("t"), $("t-u").value);
+          if (!(T > 0)) throw new Error("Temperature T must be above absolute zero (0 K).");
+          R = R0 * Math.exp(beta * (1 / T - 1 / T0));
+          if (!Number.isFinite(R) || R <= 0) throw new Error("Result is out of range for these values.");
+        }
+
+        const dRdT = -beta * R / (T * T);
+        const alpha = -beta / (T * T) * 100;
+        const out = [];
+        if (mode === "r2t") {
+          out.push(
+            ["Temperature", r2(fromK(T, "C")) + " \u00B0C", "T = 1/[1/T\u2080 + ln(R/R\u2080)/\u03B2]"],
+            ["Temperature (K)", r2(T) + " K", "\u00B0C + 273.15"],
+            ["Temperature (\u00B0F)", r2(fromK(T, "F")) + " \u00B0F", "\u00B0C \u00D7 9/5 + 32"],
+            ["Resistance", eng(R, OHM), "Input R"]
+          );
+        } else {
+          out.push(
+            ["Resistance", eng(R, OHM), "R\u2080\u00B7exp[\u03B2(1/T \u2212 1/T\u2080)]"],
+            ["Temperature", r2(fromK(T, "C")) + " \u00B0C", "Input T"],
+            ["Temperature (K)", r2(T) + " K", "\u00B0C + 273.15"]
+          );
+        }
+        out.push(
+          ["R / R\u2080 ratio", (Math.round((R / R0) * 10000) / 10000).toString(), "Relative to nominal"],
+          ["Sensitivity dR/dT", eng(dRdT, OHM + "/K"), "\u2212\u03B2\u00B7R / T\u00B2"],
+          ["Temp. coefficient \u03B1", (Math.round(alpha * 100) / 100) + " %/K", "\u2212\u03B2 / T\u00B2"]
+        );
+        renderCards(grid, out);
+      } catch (err) {
+        msgEl.textContent = err.message;
+        grid.innerHTML = "";
+      }
+    }
+
+    sec.addEventListener("input", run);
+    sec.addEventListener("change", run);
+    sec.querySelector(".reset-btn").addEventListener("click", () => {
+      setDefaults();
+      run();
+    });
+
+    setDefaults();
+    run();
+  })();
+
+  /* =========================================================
+     COMPARATOR HYSTERESIS, NTC DIVIDER + ADC, FEEDBACK DIVIDER
+     ========================================================= */
+  (function () {
+    U.K = [["K", 1]];
+    U.N = [["counts", 1]];
+
+    /* Pre-fill default values and restore them on RESET */
+    function presetDefaults(key, map) {
+      const sec = sections[key];
+      const apply = () => {
+        Object.keys(map).forEach(id => {
+          const el = sec.querySelector("#" + key + "-" + id);
+          if (el) el.value = map[id];
+        });
+        sec.dispatchEvent(new Event("input"));
+      };
+      sec.querySelector(".reset-btn").addEventListener("click", apply);
+      apply();
+    }
+
+    /* ---------- 1. COMPARATOR WITH HYSTERESIS ---------- */
+    buildCalc("hyst", {
+      group: "analog",
+      title: "Comparator Hysteresis",
+      legend: "Schmitt-trigger thresholds for a comparator with positive feedback",
+      formulas: [
+        "Inverting: Vth = (Vcc/R1 + Vo/R3) / (1/R1 + 1/R2 + 1/R3)",
+        "(Vo = Voh for VTH, Vol for VTL)",
+        "Non-inverting: Vth = Vref&middot;(1 + R1/Rf) &minus; Vo&middot;R1/Rf",
+        "(Vo = Vol for VTH, Voh for VTL)"
+      ],
+      footer: "Upper / lower trip points VTH, VTL and hysteresis for positive feedback",
+      hint: "Inverting: Vin &rarr; (&minus;), R1 from Vcc to (+), R2 from (+) to GND, R3 from output to (+). Non-inverting: Vin &rarr; R1 &rarr; (+), Rf from output to (+), Vref on (&minus;). For open-collector outputs (LM393 / LM339) use a pull-up much smaller than the feedback resistor and set V out high to the pull-up supply. Source impedance adds to R1 in the non-inverting case.",
+      fields: [
+        { id: "topo", label: "Topology", sel: [["Inverting", "inv"], ["Non-inverting", "non"]] },
+        { id: "mode", label: "Mode", sel: [["Design (find R)", "des"], ["Analyze (find Vth)", "ana"]] },
+        { id: "vcc", label: "Vcc (ref)", u: "V", ph: "e.g. 5", when: v => v.topo === "inv" },
+        { id: "voh", label: "V out high", u: "V", ph: "e.g. 5" },
+        { id: "vol", label: "V out low", u: "V", opt: 1, dv: 0, ph: "default 0 V" },
+        { id: "vth", label: "VTH (upper)", u: "V", ph: "e.g. 3", when: v => v.mode === "des" },
+        { id: "vtl", label: "VTL (lower)", u: "V", ph: "e.g. 2", when: v => v.mode === "des" },
+        { id: "vref", label: "Vref (\u2212)", u: "V", ph: "e.g. 2.5", when: v => v.topo === "non" && v.mode === "ana" },
+        { id: "r1", label: "R1", u: "R", d: 2, ph: "e.g. 10" },
+        { id: "r2", label: "R2 (to GND)", u: "R", d: 2, ph: "e.g. 10", when: v => v.topo === "inv" && v.mode === "ana" },
+        { id: "r3", label: "R3 (feedback)", u: "R", d: 2, ph: "e.g. 20", when: v => v.topo === "inv" && v.mode === "ana" },
+        { id: "rf", label: "Rf (feedback)", u: "R", d: 2, ph: "e.g. 50", when: v => v.topo === "non" && v.mode === "ana" }
+      ],
+      calc(v) {
+        const inv = v.topo === "inv";
+        const des = v.mode === "des";
+        const dvo = v.voh - v.vol;
+        if (!(dvo > 0)) throw new Error("V out high must be greater than V out low.");
+        if (!(v.r1 > 0)) throw new Error("R1 must be greater than 0.");
+
+        const out = [];
+        let vth, vtl;
+
+        if (inv) {
+          if (!(v.vcc > 0)) throw new Error("Vcc must be greater than 0.");
+          let r2, r3;
+          if (des) {
+            const dth = v.vth - v.vtl;
+            if (!(dth > 0)) throw new Error("VTH must be greater than VTL.");
+            r3 = (v.r1 / v.vcc) * ((v.vtl * dvo) / dth - v.vol);
+            if (!(r3 > 0)) throw new Error("These thresholds are not reachable. Check VTL, Vcc and the output levels.");
+            const g = dvo / (r3 * dth);
+            const inv2 = g - 1 / v.r1 - 1 / r3;
+            if (!(inv2 > 0)) throw new Error("Not reachable with a Vcc divider (R2 would be negative). Check VTH, VTL, Vcc and Voh.");
+            r2 = 1 / inv2;
+            vth = v.vth;
+            vtl = v.vtl;
+            out.push(
+              ["R2 (+ to GND)", eng(r2, OHM), "1/R2 = G &minus; 1/R1 &minus; 1/R3"],
+              ["R3 (feedback)", eng(r3, OHM), "(R1/Vcc)&middot;(VTL&middot;&Delta;Vo/&Delta;Vth &minus; Vol)"]
+            );
+          } else {
+            r2 = v.r2;
+            r3 = v.r3;
+            if (!(r2 > 0) || !(r3 > 0)) throw new Error("R2 and R3 must be greater than 0.");
+            const g = 1 / v.r1 + 1 / r2 + 1 / r3;
+            vth = (v.vcc / v.r1 + v.voh / r3) / g;
+            vtl = (v.vcc / v.r1 + v.vol / r3) / g;
+          }
+        } else {
+          let rf, vref;
+          if (des) {
+            const dth = v.vth - v.vtl;
+            if (!(dth > 0)) throw new Error("VTH must be greater than VTL.");
+            const k = dth / dvo;
+            rf = v.r1 / k;
+            vref = (v.vth + v.vol * k) / (1 + k);
+            vth = v.vth;
+            vtl = v.vtl;
+            out.push(
+              ["Rf (feedback)", eng(rf, OHM), "R1&middot;&Delta;Vo / &Delta;Vth"],
+              ["Required Vref (&minus;)", eng(vref, "V"), "(VTH + Vol&middot;k)/(1 + k)"]
+            );
+          } else {
+            rf = v.rf;
+            vref = v.vref;
+            if (!(rf > 0)) throw new Error("Rf must be greater than 0.");
+            const k = v.r1 / rf;
+            vth = vref * (1 + k) - v.vol * k;
+            vtl = vref * (1 + k) - v.voh * k;
+          }
+        }
+
+        out.push(
+          ["Upper trip VTH", eng(vth, "V"), inv ? "Output = Voh" : "Output = Vol"],
+          ["Lower trip VTL", eng(vtl, "V"), inv ? "Output = Vol" : "Output = Voh"],
+          ["Hysteresis", eng(vth - vtl, "V"), "VTH &minus; VTL"],
+          ["Centre", eng((vth + vtl) / 2, "V"), "(VTH + VTL) / 2"],
+          ["Behaviour", inv ? "Out low if Vin &gt; VTH, high if Vin &lt; VTL" : "Out high if Vin &gt; VTH, low if Vin &lt; VTL", inv ? "Inverting" : "Non-inverting"]
+        );
+        return out;
+      }
+    });
+
+    /* ---------- 2. NTC DIVIDER + ADC ---------- */
+    buildCalc("ntcadc", {
+      group: "analog",
+      title: "NTC Divider & ADC",
+      legend: "NTC voltage divider read by an ADC (Beta model)",
+      formulas: [
+        "NTC low side: Vout = Vs&middot;Rn / (Rf + Rn)",
+        "NTC high side: Vout = Vs&middot;Rf / (Rf + Rn)",
+        "ADC code = Vout / Vref &times; 2<sup>N</sup>",
+        "Rn = R<sub>0</sub>&middot;exp[&beta;(1/T &minus; 1/T<sub>0</sub>)]"
+      ],
+      footer: "NTC divider: Vout, ADC code, \u00B0C per LSB and self-heating",
+      hint: "Highest sensitivity is when the fixed resistor equals the NTC resistance at the middle of your temperature range. Leave ADC Vref blank for a ratiometric setup (ADC Vref = Vs). ADC code uses Vout / Vref &times; 2<sup>N</sup>.",
+      fields: [
+        { id: "mode", label: "Mode", sel: [["Temp \u2192 ADC code", "t2a"], ["ADC code \u2192 Temp", "a2t"]] },
+        { id: "pos", label: "NTC position", sel: [["NTC low side (to GND)", "low"], ["NTC high side (to Vs)", "high"]] },
+        { id: "vs", label: "Supply Vs", u: "V", ph: "e.g. 3.3" },
+        { id: "rf", label: "Fixed R", u: "R", d: 2, ph: "e.g. 10" },
+        { id: "r0", label: "NTC R\u2080", u: "R", d: 2, ph: "e.g. 10" },
+        { id: "beta", label: "Beta \u03B2", u: "K", ph: "e.g. 3950" },
+        { id: "t0", label: "NTC T\u2080", u: "TC", ph: "e.g. 25" },
+        { id: "bits", label: "ADC bits", sel: [["8-bit", "8"], ["10-bit", "10"], ["12-bit", "12"], ["14-bit", "14"], ["16-bit", "16"]], d: 2 },
+        { id: "vadc", label: "ADC Vref", u: "V", opt: 1, ph: "default = Vs" },
+        { id: "t", label: "Temperature", u: "TC", ph: "e.g. 50", when: v => v.mode === "t2a" },
+        { id: "code", label: "ADC code", u: "N", ph: "e.g. 1500", when: v => v.mode === "a2t" }
+      ],
+      calc(v) {
+        const t2a = v.mode === "t2a";
+        const low = v.pos === "low";
+        const N = parseInt(v.bits, 10);
+        const full = Math.pow(2, N);
+        const vadc = v.vadc !== undefined ? v.vadc : v.vs;
+        const T0 = v.t0 + 273.15;
+
+        if (!(v.vs > 0)) throw new Error("Supply Vs must be greater than 0.");
+        if (!(v.rf > 0)) throw new Error("Fixed R must be greater than 0.");
+        if (!(v.r0 > 0)) throw new Error("NTC R\u2080 must be greater than 0.");
+        if (!(v.beta > 0)) throw new Error("\u03B2 must be greater than 0.");
+        if (!(T0 > 0)) throw new Error("T\u2080 must be above absolute zero.");
+        if (!(vadc > 0)) throw new Error("ADC Vref must be greater than 0.");
+
+        let Rn, T, vout;
+        if (t2a) {
+          T = v.t + 273.15;
+          if (!(T > 0)) throw new Error("Temperature must be above absolute zero (\u2212273.15 \u00B0C).");
+          Rn = v.r0 * Math.exp(v.beta * (1 / T - 1 / T0));
+          if (!Number.isFinite(Rn) || Rn <= 0) throw new Error("Result is out of range for these values.");
+          vout = low ? (v.vs * Rn) / (v.rf + Rn) : (v.vs * v.rf) / (v.rf + Rn);
+        } else {
+          if (!(v.code > 0)) throw new Error("ADC code must be greater than 0.");
+          if (v.code >= full) throw new Error("ADC code must be below " + full + " for " + N + " bits.");
+          vout = (v.code / full) * vadc;
+          if (!(vout > 0 && vout < v.vs)) throw new Error("This code gives Vout outside 0 to Vs. Check bits and ADC Vref.");
+          Rn = low ? (v.rf * vout) / (v.vs - vout) : (v.rf * (v.vs - vout)) / vout;
+          T = 1 / (1 / T0 + Math.log(Rn / v.r0) / v.beta);
+          if (!(T > 0) || !Number.isFinite(T)) throw new Error("No valid temperature for this code.");
+        }
+
+        const lsb = vadc / full;
+        const slope = ((v.vs * v.rf) / Math.pow(v.rf + Rn, 2)) * ((v.beta * Rn) / (T * T));
+        const res = lsb / slope;
+        const cur = v.vs / (v.rf + Rn);
+        const pself = cur * cur * Rn;
+        const c = Math.round((T - 273.15) * 100) / 100;
+        const out = [];
+
+        if (t2a) {
+          const clipped = vout >= vadc;
+          const code = clipped ? full - 1 : Math.round((vout / vadc) * full);
+          out.push(
+            ["ADC code", String(code) + (clipped ? " (clipped)" : ""), "Vout / Vref &times; " + full],
+            ["NTC resistance", eng(Rn, OHM), "R<sub>0</sub>&middot;exp[&beta;(1/T &minus; 1/T<sub>0</sub>)]"],
+            ["Divider output Vout", eng(vout, "V"), low ? "Vs&middot;Rn/(Rf+Rn)" : "Vs&middot;Rf/(Rf+Rn)"]
+          );
+        } else {
+          out.push(
+            ["Temperature", c + " \u00B0C", "From ADC code"],
+            ["Temperature (K)", (Math.round(T * 100) / 100) + " K", "\u00B0C + 273.15"],
+            ["Divider output Vout", eng(vout, "V"), "code / 2<sup>N</sup> &times; Vref"],
+            ["NTC resistance", eng(Rn, OHM), low ? "Rf&middot;Vout/(Vs&minus;Vout)" : "Rf&middot;(Vs&minus;Vout)/Vout"]
+          );
+        }
+        out.push(
+          ["Resolution", Number(res.toPrecision(3)) + " \u00B0C/LSB", "LSB / |dVout/dT|"],
+          ["LSB size", eng(lsb, "V"), "Vref / 2<sup>N</sup>"],
+          ["Divider current", eng(cur, "A"), "Vs / (Rf + Rn)"],
+          ["NTC self-heating", eng(pself, "W"), "I&sup2;&middot;Rn"],
+          ["Best fixed R here", eng(Rn, OHM), "Rf = Rn for max sensitivity"]
+        );
+        return out;
+      }
+    });
+    presetDefaults("ntcadc", { r0: "10", beta: "3950", t0: "25" });
+
+    /* ---------- 4. REGULATOR FEEDBACK DIVIDER ---------- */
+    const E24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91];
+    const E96 = Array.from({ length: 96 }, (_, i) => Math.round(Math.pow(10, i / 96) * 100) / 10);
+
+    function nearest(R, series) {
+      const dec = Math.floor(Math.log10(R));
+      let best = null;
+      let bestErr = Infinity;
+      for (let e = dec - 1; e <= dec + 1; e++) {
+        for (const m of series) {
+          const c = Number((m * Math.pow(10, e - 1)).toPrecision(4));
+          const err = Math.abs(Math.log(c / R));
+          if (err < bestErr) { bestErr = err; best = c; }
+        }
+      }
+      return best;
+    }
+
+    buildCalc("fb", {
+      group: "power",
+      title: "Feedback Divider",
+      legend: "Set a regulator output voltage with a feedback / adjust divider",
+      formulas: [
+        "FB pin: Vout = Vref&middot;(1 + Rt/Rb)",
+        "LM317 style: Vout = Vref&middot;(1 + Rb/Rt) + Iadj&middot;Rb"
+      ],
+      footer: "Vout = Vref\u00B7(1 + Rt/Rb) with nearest E24 / E96 resistor values",
+      hint: "Rt is the top resistor (Vout to FB/ADJ) and Rb is the bottom resistor (FB/ADJ to GND). For an LM317, Rt is the resistor across Vref (often 240 \u03A9). Nearest E24 / E96 values and the resulting Vout error are shown.",
+      fields: [
+        { id: "topo", label: "Type", sel: [["FB-pin divider", "fb"], ["LM317 / ADJ style", "adj"]] },
+        { id: "pre", label: "Vref preset", sel: [["Custom Vref", ""], ["0.6 V", "0.6"], ["0.8 V", "0.8"], ["1.0 V", "1.0"], ["1.23 V (LM2596)", "1.23"], ["1.25 V (LM317)", "1.25"], ["2.495 V (TL431)", "2.495"]] },
+        { id: "vref", label: "Vref", u: "V", ph: "e.g. 0.8", when: v => v.pre === "" },
+        { id: "m", label: "Solve for", sel: [["Rt (top resistor)", "rt"], ["Rb (bottom resistor)", "rb"], ["Vout", "vo"]] },
+        { id: "vout", label: "Vout", u: "V", ph: "e.g. 5", when: v => v.m !== "vo" },
+        { id: "rt", label: "Rt (top)", u: "R", d: 2, ph: "e.g. 100", when: v => v.m !== "rt" },
+        { id: "rb", label: "Rb (bottom)", u: "R", d: 2, ph: "e.g. 10", when: v => v.m !== "rb" },
+        { id: "ia", label: "Iadj", u: "I", d: 2, opt: 1, dv: 0, ph: "optional (LM317 ~50 \u00B5A)", when: v => v.topo === "adj" }
+      ],
+      calc(v) {
+        const vref = v.pre !== "" ? parseFloat(v.pre) : v.vref;
+        if (!(vref > 0)) throw new Error("Vref must be greater than 0.");
+        const adj = v.topo === "adj";
+        const ia = adj ? (v.ia || 0) : 0;
+        const volt = (rt, rb) => (adj ? vref * (1 + rb / rt) + ia * rb : vref * (1 + rt / rb));
+
+        let rt = v.rt;
+        let rb = v.rb;
+        let vout = v.vout;
+
+        if (v.m !== "vo" && !(vout > vref)) {
+          throw new Error("Vout must be greater than Vref (the divider can only step the voltage up).");
+        }
+        if (v.m !== "rt" && !(rt > 0)) throw new Error("Rt must be greater than 0.");
+        if (v.m !== "rb" && !(rb > 0)) throw new Error("Rb must be greater than 0.");
+
+        if (v.m === "rt") {
+          if (adj) {
+            const den = vout - vref - ia * rb;
+            if (!(den > 0)) throw new Error("Iadj is too large for this Vout and Rb.");
+            rt = (vref * rb) / den;
+          } else {
+            rt = rb * (vout / vref - 1);
+          }
+        } else if (v.m === "rb") {
+          rb = adj ? (vout - vref) / (vref / rt + ia) : rt / (vout / vref - 1);
+        } else {
+          vout = volt(rt, rb);
+        }
+
+        if (!Number.isFinite(rt) || !Number.isFinite(rb) || !Number.isFinite(vout) || rt <= 0 || rb <= 0) {
+          throw new Error("Result is undefined for these values.");
+        }
+
+        const cur = adj ? vref / rt + ia : vout / (rt + rb);
+        const out = [];
+
+        if (v.m === "vo") {
+          out.push(
+            ["Output voltage", eng(vout, "V"), adj ? "Vref(1+Rb/Rt)+Iadj&middot;Rb" : "Vref(1+Rt/Rb)"],
+            ["Vref used", eng(vref, "V"), "Feedback reference"]
+          );
+        } else {
+          const solved = v.m === "rt" ? rt : rb;
+          const name = v.m === "rt" ? "Rt (top)" : "Rb (bottom)";
+          const add = (label, series) => {
+            const c = nearest(solved, series);
+            const vo2 = v.m === "rt" ? volt(c, rb) : volt(rt, c);
+            const err = ((vo2 - vout) / vout) * 100;
+            out.push([label, eng(c, OHM), "Vout " + eng(vo2, "V") + " (" + (err >= 0 ? "+" : "") + err.toFixed(2) + "%)"]);
+          };
+          out.push([name + " exact", eng(solved, OHM), "For Vout = " + eng(vout, "V")]);
+          add("Nearest E96", E96);
+          add("Nearest E24", E24);
+          out.push(["Vref used", eng(vref, "V"), "Feedback reference"]);
+        }
+        out.push(
+          ["Divider current", eng(cur, "A"), adj ? "Vref/Rt + Iadj" : "Vout / (Rt + Rb)"],
+          ["Total resistance", eng(rt + rb, OHM), "Rt + Rb"]
+        );
+        return out;
+      }
+    });
+  })();
+
+  /* =========================================================
+     CIRCUIT DIAGRAMS (live annotation from the entered values)
+     ========================================================= */
+  (function () {
+    const E = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const W = d => '<path class="w" d="' + d + '"/>';
+    const T = (x, y, str, cls, anchor) => '<text x="' + x + '" y="' + y + '" class="' + (cls || "") + '" text-anchor="' + (anchor || "start") + '">' + str + "</text>";
+    const DOT = (x, y) => '<circle class="dot" cx="' + x + '" cy="' + y + '" r="3"/>';
+    const TERM = (x, y) => '<circle class="term" cx="' + x + '" cy="' + y + '" r="3"/>';
+    const BOX = (x, y, w, h) => '<rect class="w box" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3"/>';
+
+    const zigV = (x, y, L) => {
+      const st = (L - 12) / 6;
+      let d = "M" + x + " " + y + "V" + (y + 6);
+      for (let k = 1; k < 6; k++) d += "L" + (x + (k % 2 ? -6 : 6)) + " " + (y + 6 + st * k).toFixed(1);
+      return d + "L" + x + " " + (y + L - 6) + "V" + (y + L);
+    };
+    const zigH = (x, y, L) => {
+      const st = (L - 12) / 6;
+      let d = "M" + x + " " + y + "H" + (x + 6);
+      for (let k = 1; k < 6; k++) d += "L" + (x + 6 + st * k).toFixed(1) + " " + (y + (k % 2 ? -6 : 6));
+      return d + "L" + (x + L - 6) + " " + y + "H" + (x + L);
+    };
+    const GND = (x, y) => W("M" + x + " " + y + "V" + (y + 6) + "M" + (x - 9) + " " + (y + 6) + "H" + (x + 9) + "M" + (x - 6) + " " + (y + 10) + "H" + (x + 6) + "M" + (x - 3) + " " + (y + 14) + "H" + (x + 3));
+    const ARR = (x, y, dir) => {
+      const d = {
+        u: "M" + (x - 3.5) + " " + (y + 5) + "L" + x + " " + y + "L" + (x + 3.5) + " " + (y + 5),
+        d: "M" + (x - 3.5) + " " + (y - 5) + "L" + x + " " + y + "L" + (x + 3.5) + " " + (y - 5),
+        r: "M" + (x - 5) + " " + (y - 3.5) + "L" + x + " " + y + "L" + (x - 5) + " " + (y + 3.5),
+        l: "M" + (x + 5) + " " + (y - 3.5) + "L" + x + " " + y + "L" + (x + 5) + " " + (y + 3.5)
+      }[dir];
+      return '<path class="arr" d="' + d + '"/>';
+    };
+    const LAB = (x, y, anchor, name, lines) =>
+      T(x, y, name, "k", anchor) +
+      (lines || []).filter(Boolean).map((l, i) => T(x, y + 12 * (i + 1), E(l), "v", anchor)).join("");
+
+    const AMP = (x, y, plusTop) =>
+      '<path class="w box" d="M' + x + " " + y + "V" + (y + 56) + "L" + (x + 58) + " " + (y + 28) + 'Z"/>' +
+      T(x + 5, y + 18, plusTop ? "+" : "\u2212", "k") + T(x + 5, y + 46, plusTop ? "\u2212" : "+", "k");
+
+    const BJT = (x, y) =>
+      W("M" + x + " " + y + "H" + (x + 14) + "M" + (x + 14) + " " + (y - 14) + "V" + (y + 14) +
+        "M" + (x + 14) + " " + (y - 6) + "L" + (x + 30) + " " + (y - 18) + "V" + (y - 34) +
+        "M" + (x + 14) + " " + (y + 6) + "L" + (x + 30) + " " + (y + 18) + "V" + (y + 34)) +
+      '<path class="fillw" d="M' + (x + 26) + " " + (y + 15) + "L" + (x + 17.5) + " " + (y + 13) + "L" + (x + 21.7) + " " + (y + 7.4) + 'Z"/>';
+
+    const NMOS = (x, y) =>
+      W("M" + x + " " + y + "H" + (x + 10) + "M" + (x + 10) + " " + (y - 14) + "V" + (y + 14) +
+        "M" + (x + 16) + " " + (y - 16) + "V" + (y - 8) + "M" + (x + 16) + " " + (y - 4) + "V" + (y + 4) + "M" + (x + 16) + " " + (y + 8) + "V" + (y + 16) +
+        "M" + (x + 16) + " " + (y - 12) + "H" + (x + 34) + "V" + (y - 34) +
+        "M" + (x + 16) + " " + (y + 12) + "H" + (x + 34) + "V" + (y + 34) +
+        "M" + (x + 16) + " " + y + "H" + (x + 34) + "V" + (y + 12)) +
+      '<path class="fillw" d="M' + (x + 16) + " " + y + "l7 -3.5v7z\"/>";
+
+    const DIODE = (x, y, up) =>
+      up
+        ? W("M" + x + " " + y + "V" + (y + 8) + "M" + (x - 7) + " " + (y + 20) + "H" + (x + 7) + "L" + x + " " + (y + 8) + "ZM" + (x - 7) + " " + (y + 8) + "H" + (x + 7) + "M" + x + " " + (y + 20) + "V" + (y + 28))
+        : W("M" + x + " " + y + "V" + (y + 8) + "M" + (x - 7) + " " + (y + 8) + "H" + (x + 7) + "L" + x + " " + (y + 20) + "ZM" + (x - 7) + " " + (y + 20) + "H" + (x + 7) + "M" + x + " " + (y + 20) + "V" + (y + 28));
+
+    const INDUCTOR = (x, y) => W("M" + x + " " + y + "h6a5 5 0 0 1 10 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0h6");
+    const CAP = (x, y) => W("M" + x + " " + y + "V" + (y + 8) + "M" + (x - 9) + " " + (y + 8) + "H" + (x + 9) + "M" + (x - 9) + " " + (y + 13) + "H" + (x + 9) + "M" + x + " " + (y + 13) + "V" + (y + 21));
+    const BATT = (x, y) => W("M" + x + " " + y + "V" + (y + 10) + "M" + (x - 12) + " " + (y + 10) + "H" + (x + 12) + "M" + (x - 7) + " " + (y + 16) + "H" + (x + 7) + "M" + x + " " + (y + 16) + "V" + (y + 26));
+    const SVG = (w, h, body, label) => '<svg class="ckt" viewBox="-12 0 ' + (w + 12) + " " + h + '" role="img" aria-label="' + E(label) + '">' + body + "</svg>";
+
+    function ctx(sec, key) {
+      const el = id => sec.querySelector("#" + key + "-" + id);
+      return {
+        s: id => { const e = el(id); return e ? e.value : ""; },
+        n: id => { const e = el(id); return e ? e.value.trim() : ""; },
+        v: id => {
+          const e = el(id);
+          if (!e) return "";
+          const raw = e.value.trim();
+          if (raw === "") return "";
+          const u = el(id + "-u");
+          return raw + (u ? " " + u.options[u.selectedIndex].text : "");
+        }
+      };
+    }
+
+    function attach(key, draw) {
+      const sec = sections[key];
+      if (!sec) return;
+      const panel = sec.querySelector(".schematic-panel");
+      const slot = document.createElement("div");
+      slot.className = "ckt-slot";
+      const old = panel.querySelector("svg.schem");
+      if (old) old.remove();
+      panel.insertBefore(slot, panel.firstChild);
+      const c = ctx(sec, key);
+      const render = () => {
+        try { slot.innerHTML = draw(c); } catch (err) { slot.innerHTML = ""; }
+      };
+      ["input", "change"].forEach(ev => sec.addEventListener(ev, render));
+      sec.addEventListener("click", () => setTimeout(render, 0));
+      render();
+    }
+
+    /* ---- Tolerance analysis: divider with +/- tolerance ---- */
+    attach("tol", c => {
+      const tol = "\u00B1" + c.s("t") + " %";
+      let b = TERM(90, 18) + LAB(80, 20, "end", "Vs", [c.v("vs")]);
+      b += W("M90 21V44") + W(zigV(90, 44, 52)) + W("M90 96V112") + DOT(90, 112);
+      b += W("M90 112H190") + TERM(193, 112) + LAB(205, 108, "start", "Vout", ["worst-case", "min \u2013 max"]);
+      b += W("M90 112V124") + W(zigV(90, 124, 52)) + W("M90 176V190") + GND(90, 190);
+      b += LAB(106, 66, "start", "R1", [c.v("r1"), tol]);
+      b += LAB(106, 146, "start", "R2", [c.v("r2"), tol]);
+      return SVG(280, 212, b, "Voltage divider with resistor tolerance");
+    });
+
+    /* ---- Power supply: LDO or buck ---- */
+    attach("psu", c => {
+      let b = "";
+      if (c.s("m") === "buck") {
+        b += TERM(14, 60) + LAB(14, 40, "middle", "Vin", [c.v("vin")]);
+        b += W("M17 60H40") + BOX(40, 46, 44, 28) + T(62, 64, "SW", "k", "middle");
+        b += W("M84 60H100") + DOT(100, 60);
+        b += INDUCTOR(100, 60) + T(126, 50, "L", "k", "middle");
+        b += W("M152 60H246") + DOT(176, 60);
+        b += W("M100 60V84") + DIODE(100, 84, true) + W("M100 112V150") + T(112, 102, "D", "k");
+        b += W("M176 60V96") + CAP(176, 96) + W("M176 117V150") + T(188, 110, "Cout", "k");
+        b += W("M246 60V84") + W(zigV(246, 84, 44)) + W("M246 128V150") + T(254, 108, "Load", "k");
+        b += W("M100 150H246") + GND(176, 150);
+        b += LAB(176, 38, "middle", "Vout", [c.v("vout")]);
+        b += ARR(224, 60, "r") + LAB(224, 40, "middle", "Iout", [c.v("io")]);
+        b += T(-6, 172, "D = Vout/Vin", "v") + T(-6, 184, "\u03B7 = Pout/Pin", "v");
+        return SVG(290, 192, b, "Buck converter");
+      }
+      b += TERM(14, 64) + LAB(14, 44, "middle", "Vin", [c.v("vin")]);
+      b += W("M17 64H88") + BOX(88, 38, 76, 62);
+      b += T(126, 82, "LDO", "k", "middle") + T(94, 68, "IN", "v") + T(158, 68, "OUT", "v", "end") + T(126, 96, "GND", "v", "middle");
+      b += W("M164 64H246") + DOT(206, 64) + TERM(249, 64);
+      b += W("M206 64V76") + W(zigV(206, 76, 44)) + W("M206 120V150");
+      b += W("M126 100V150H206") + GND(126, 150);
+      b += ARR(184, 64, "r") + LAB(184, 40, "middle", "Iout", [c.v("io")]);
+      b += LAB(249, 48, "middle", "Vout", [c.v("vout")]);
+      b += ARR(126, 128, "d") + LAB(136, 124, "start", "Iq", [c.v("iq")]);
+      b += T(220, 100, "Load", "k");
+      b += T(126, 176, "Pd = (Vin \u2212 Vout)\u00B7Iout + Vin\u00B7Iq", "v", "middle");
+      return SVG(280, 190, b, "Linear regulator (LDO)");
+    });
+
+    /* ---- Battery life ---- */
+    attach("batt", c => {
+      let b = BATT(90, 56) + T(106, 68, "+", "k");
+      b += LAB(70, 66, "end", "Battery", [c.v("cap"), c.n("der") ? "usable " + c.n("der") + " %" : ""]);
+      b += W("M90 56V36H200V64") + W("M200 124V150H90V82");
+      b += BOX(150, 64, 100, 60);
+      b += T(200, 80, "Load", "k", "middle");
+      b += T(200, 94, "Ia " + (c.v("ia") || "active"), "v", "middle");
+      b += T(200, 106, "Is " + (c.v("is") || "sleep"), "v", "middle");
+      b += T(200, 118, "Duty " + (c.n("duty") || "100") + " %", "v", "middle");
+      b += ARR(145, 36, "r") + T(145, 26, "Iavg", "k", "middle");
+      b += T(150, 176, "Runtime = Usable Q / Iavg", "v", "middle");
+      return SVG(280, 190, b, "Battery powering a load");
+    });
+
+    /* ---- Transistor & MOSFET ---- */
+    attach("fet", c => {
+      let b = "";
+      if (c.s("m") === "bjt") {
+        b += TERM(16, 124) + LAB(16, 104, "middle", "Vdrv", [c.v("vdrv")]);
+        b += W("M19 124H40") + W(zigH(40, 124, 52)) + W("M92 124H110") + BJT(110, 124);
+        b += LAB(66, 108, "middle", "Rb", []) + ARR(100, 124, "r") + T(100, 142, "Ib", "a", "middle");
+        b += TERM(140, 18) + LAB(160, 22, "start", "Vcc", []);
+        b += W("M140 21V32") + W(zigV(140, 32, 44)) + W("M140 76V90");
+        b += T(154, 56, "Load", "k") + ARR(140, 84, "d") + T(154, 86, "Ic", "a") + (c.v("ic") ? T(154, 98, E(c.v("ic")), "v") : "");
+        b += W("M140 158V176") + GND(140, 176);
+        b += T(158, 128, "Q1 NPN", "k");
+        b += T(158, 142, "Vbe(sat) " + (c.v("vbe") || ""), "v");
+        b += T(158, 154, "hFE " + (c.n("hfe") || "20"), "v");
+        return SVG(280, 204, b, "NPN transistor switch");
+      }
+      b += TERM(16, 124) + LAB(16, 104, "middle", "Vdrv", [c.v("vdrv")]);
+      b += W("M19 124H40") + W(zigH(40, 124, 52)) + W("M92 124H110") + NMOS(110, 124);
+      b += LAB(66, 108, "middle", "Rg", []) + ARR(100, 124, "r");
+      b += TERM(144, 18) + LAB(164, 22, "start", "Vdd", [c.v("vds")]);
+      b += W("M144 21V32") + W(zigV(144, 32, 44)) + W("M144 76V90");
+      b += T(158, 56, "Load", "k") + ARR(144, 84, "d") + T(158, 88, "Id", "a") + (c.v("idrain") ? T(158, 100, E(c.v("idrain")), "v") : "");
+      b += W("M144 158V176") + GND(144, 176);
+      b += T(164, 128, "Q1 N-MOSFET", "k");
+      b += T(164, 142, "Rds(on) " + (c.v("rds") || ""), "v");
+      b += T(164, 154, "Vplateau " + (c.v("vgth") || ""), "v");
+      return SVG(280, 204, b, "N-channel MOSFET switch");
+    });
+
+    /* ---- Relay driver ---- */
+    attach("relay", c => {
+      let b = TERM(150, 14) + LAB(170, 18, "start", "Vcoil", [c.v("vcoil")]);
+      b += W("M150 17V40") + DOT(150, 40) + W("M150 40V56") + BOX(136, 56, 28, 48) + T(150, 84, "K1", "k", "middle");
+      b += W("M150 104V120") + DOT(150, 120) + W("M150 120V136");
+      b += W("M150 40H206V58") + DIODE(206, 58, true) + W("M206 86V120H150") + T(220, 76, "D1", "k");
+      b += LAB(126, 76, "end", "Rcoil", [c.v("rcoil")]);
+      b += ARR(150, 30, "d") + T(140, 34, "Icoil", "a", "end");
+      b += BJT(120, 170) + W("M150 204V222") + GND(150, 222);
+      b += W("M120 170H100") + W(zigH(48, 170, 52)) + W("M48 170H30") + TERM(27, 170) + LAB(27, 150, "middle", "Vdrv", [c.v("vdrv")]);
+      b += LAB(74, 154, "middle", "Rb", []);
+      b += ARR(108, 170, "r") + T(108, 190, "Ib", "a", "middle");
+      b += T(170, 174, "Q1 NPN", "k") + T(170, 188, "Vbe " + (c.v("vbe") || ""), "v");
+      return SVG(290, 246, b, "Relay driven by an NPN transistor with flyback diode");
+    });
+
+    /* ---- Op-amp gain ---- */
+    attach("opamp", c => {
+      let b = "";
+      if (c.s("m") === "inv") {
+        b += AMP(120, 50, false);
+        b += TERM(14, 64) + LAB(14, 44, "middle", "Vin", [c.v("vin")]);
+        b += W("M17 64H36") + W(zigH(36, 64, 52)) + W("M88 64H120") + DOT(104, 64);
+        b += LAB(62, 50, "middle", "Rin", []);
+        b += W("M104 64V26H116") + W(zigH(116, 26, 56)) + W("M172 26H210V78") + LAB(144, 14, "middle", "Rf", []);
+        b += W("M178 78H246") + DOT(210, 78) + TERM(249, 78) + LAB(249, 62, "middle", "Vout", []);
+        b += W("M120 92H100V118") + GND(100, 118);
+        b += T(140, 160, "G = \u2212Rf / Rin", "a", "middle");
+        return SVG(280, 176, b, "Inverting op-amp");
+      }
+      b += AMP(120, 50, true);
+      b += TERM(14, 64) + LAB(14, 44, "middle", "Vin", [c.v("vin")]);
+      b += W("M17 64H120");
+      b += W("M120 92H96") + DOT(96, 92) + W("M96 92V112") + DOT(96, 112);
+      b += W("M96 112H110") + W(zigH(110, 112, 56)) + W("M166 112H210V78") + DOT(210, 78) + LAB(138, 96, "middle", "Rf", []);
+      b += W("M96 112V126") + W(zigV(96, 126, 40)) + W("M96 166V176") + GND(96, 176) + LAB(108, 148, "start", "Rg", []);
+      b += W("M178 78H246") + TERM(249, 78) + LAB(249, 62, "middle", "Vout", []);
+      b += T(190, 160, "G = 1 + Rf / Rg", "a", "middle");
+      return SVG(280, 204, b, "Non-inverting op-amp");
+    });
+
+    const VT = (x, y, val, anchor) => (val ? T(x, y, E(val), "v", anchor || "middle") : "");
+    const THERM = (x, y) => BOX(x - 12, y, 24, 56) + W("M" + (x - 21) + " " + (y + 50) + "H" + (x - 14) + "L" + (x + 14) + " " + (y + 8) + "H" + (x + 21));
+
+    /* ---- NTC thermistor ---- */
+    attach("ntc", c => {
+      let b = TERM(80, 14) + W("M80 17V36") + THERM(80, 36) + W("M80 92V110") + TERM(80, 113);
+      b += T(66, 18, "A", "v", "end") + T(66, 117, "B", "v", "end");
+      b += LAB(114, 60, "start", "NTC R(T)", ["R\u2080 = " + (c.v("r0") || "\u2014"), "T\u2080 = " + (c.v("t0") || "\u2014"), "\u03B2 = " + (c.v("beta") || "\u2014")]);
+      b += T(120, 146, "R falls as T rises", "v", "middle");
+      return SVG(240, 158, b, "NTC thermistor");
+    });
+
+    /* ---- Comparator hysteresis ---- */
+    attach("hyst", c => {
+      let b = "";
+      if (c.s("topo") === "inv") {
+        b += AMP(140, 50, false);
+        b += TERM(14, 64) + LAB(14, 44, "middle", "Vin", []);
+        b += W("M17 64H98a6 6 0 0 1 12 0H140");
+        b += TERM(104, 8) + LAB(94, 10, "end", "Vcc", [c.v("vcc")]);
+        b += W("M104 11V16") + W(zigV(104, 16, 36)) + W("M104 52V92") + DOT(104, 92);
+        b += LAB(116, 34, "start", "R1", [c.v("r1")]);
+        b += W("M104 92H140") + DOT(118, 92);
+        b += W("M104 92V108") + W(zigV(104, 108, 44)) + GND(104, 152) + LAB(92, 128, "end", "R2", [c.v("r2")]);
+        b += W("M222 78V130H190") + W(zigH(134, 130, 56)) + W("M134 130H118V92");
+        b += LAB(162, 120, "middle", "R3", []) + VT(162, 150, c.v("r3"));
+        b += W("M198 78H266") + DOT(222, 78) + TERM(269, 78) + LAB(269, 62, "middle", "Vout", []);
+        b += T(145, 184, "Vo = Voh \u2192 VTH \u00B7 Vo = Vol \u2192 VTL", "v", "middle");
+        return SVG(290, 196, b, "Inverting comparator with hysteresis");
+      }
+      b += AMP(140, 50, true);
+      b += TERM(14, 64) + LAB(14, 44, "middle", "Vin", []);
+      b += W("M17 64H30") + W(zigH(30, 64, 52)) + W("M82 64H140") + DOT(112, 64);
+      b += LAB(56, 40, "middle", "R1", []) + VT(56, 82, c.v("r1"));
+      b += W("M112 64V26H128") + W(zigH(128, 26, 56)) + W("M184 26H222V78") + DOT(222, 78);
+      b += LAB(156, 12, "middle", "Rf", []) + VT(156, 46, c.v("rf"));
+      b += TERM(14, 92) + LAB(14, 112, "middle", "Vref", [c.v("vref")]) + W("M17 92H140");
+      b += W("M198 78H266") + TERM(269, 78) + LAB(269, 62, "middle", "Vout", []);
+      b += T(145, 140, "Vo = Vol \u2192 VTH \u00B7 Vo = Voh \u2192 VTL", "v", "middle");
+      return SVG(290, 152, b, "Non-inverting comparator with hysteresis");
+    });
+
+    /* ---- NTC divider + ADC ---- */
+    attach("ntcadc", c => {
+      const low = c.s("pos") === "low";
+      const ntcLab = (x, y) => LAB(x, y, "start", "NTC", [c.v("r0") ? "R\u2080 " + c.v("r0") : "", c.v("beta") ? "\u03B2 " + c.v("beta") : ""]);
+      let b = TERM(80, 12) + LAB(66, 14, "end", "Vs", [c.v("vs")]);
+      b += W("M80 15V24");
+      if (low) {
+        b += W(zigV(80, 24, 48)) + W("M80 72V104") + THERM(80, 104) + W("M80 160V176") + GND(80, 176);
+        b += LAB(96, 46, "start", "Rf", [c.v("rf")]) + ntcLab(100, 134);
+      } else {
+        b += THERM(80, 24) + W("M80 80V104") + W(zigV(80, 104, 48)) + W("M80 152V176") + GND(80, 176);
+        b += ntcLab(100, 48) + LAB(96, 130, "start", "Rf", [c.v("rf")]);
+      }
+      b += DOT(80, 92) + W("M80 92H164") + LAB(122, 82, "middle", "Vout", []) + ARR(150, 92, "r");
+      b += BOX(164, 64, 100, 56) + T(214, 82, "ADC", "k", "middle") + T(214, 96, c.s("bits") + "-bit", "v", "middle") + T(214, 110, "Vref " + (c.v("vadc") || "= Vs"), "v", "middle");
+      return SVG(280, 196, b, low ? "NTC divider (NTC to ground) read by an ADC" : "NTC divider (NTC to supply) read by an ADC");
+    });
+
+    /* ---- Feedback divider ---- */
+    attach("fb", c => {
+      const vr = c.s("pre") !== "" ? c.s("pre") + " V" : c.v("vref");
+      let b = "";
+      if (c.s("topo") === "fb") {
+        b += BOX(40, 50, 80, 100) + T(80, 92, "Regulator", "k", "middle") + T(80, 106, "Vref " + (vr || ""), "v", "middle");
+        b += T(46, 78, "IN", "v") + T(114, 78, "OUT", "v", "end") + T(114, 130, "FB", "v", "end") + T(80, 144, "GND", "v", "middle");
+        b += TERM(14, 74) + W("M17 74H40") + LAB(14, 54, "middle", "Vin", []);
+        b += W("M120 74H250") + DOT(190, 74) + TERM(253, 74) + LAB(253, 54, "middle", "Vout", [c.v("vout")]);
+        b += W("M190 74V80") + W(zigV(190, 80, 40)) + W("M190 120V126") + DOT(190, 126);
+        b += W("M190 126V134") + W(zigV(190, 134, 40)) + W("M190 174V184") + GND(190, 184);
+        b += W("M120 126H190") + T(150, 118, "Vfb=Vref", "a", "middle");
+        b += W("M80 150V170") + GND(80, 170);
+        b += LAB(204, 98, "start", "Rt", [c.v("rt")]) + LAB(204, 152, "start", "Rb", [c.v("rb")]);
+        return SVG(280, 208, b, "Regulator with feedback divider");
+      }
+      b += BOX(40, 50, 80, 100) + T(80, 92, "LM317 / ADJ", "k", "middle") + T(80, 106, "Vref " + (vr || ""), "v", "middle");
+      b += T(46, 78, "IN", "v") + T(114, 78, "OUT", "v", "end") + T(80, 144, "ADJ", "v", "middle");
+      b += TERM(14, 74) + W("M17 74H40") + LAB(14, 54, "middle", "Vin", []);
+      b += W("M120 74H250") + DOT(190, 74) + TERM(253, 74) + LAB(253, 54, "middle", "Vout", [c.v("vout")]);
+      b += W("M190 74V86") + W(zigV(190, 86, 48)) + W("M190 134V164") + DOT(190, 164);
+      b += W("M80 150V164H190") + ARR(135, 164, "l") + LAB(135, 186, "middle", "Iadj", [c.v("ia")]);
+      b += W("M190 164V176") + W(zigV(190, 176, 44)) + W("M190 220V230") + GND(190, 230);
+      b += LAB(204, 102, "start", "Rt", [c.v("rt")]) + T(204, 130, "= Vref", "a");
+      b += LAB(204, 196, "start", "Rb", [c.v("rb")]);
+      return SVG(280, 250, b, "LM317-style adjustable regulator");
+    });
+  })();
+
+  /* =========================================================
+     SIDEBAR NAVIGATION, SEARCH & DEEP LINKING
+     ========================================================= */
+  (function () {
+    const order = Object.keys(groupLabels);
+    const navEl = document.getElementById("side-nav");
+    const crumbEl = document.getElementById("crumb");
+    const titleEl = document.getElementById("calc-title");
+    const footerEl = document.getElementById("page-footer");
+
+    const ICON = {
+      basics: '<path d="M3 12h3l2-6 4 12 3-9 2 3h4"/>',
+      passives: '<path d="M2 12h4l1-3 2 6 2-6 2 6 1-3h8"/>',
+      power: '<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/>',
+      drivers: '<path d="M5 6v12M5 12h7l7-6M12 12l7 6"/>',
+      analog: '<path d="M4 4v16l14-8z"/><path d="M18 12h4"/>'
+    };
+
+    const KW = {
+      vdiv: "voltage divider vout ratio rating package smd 0402 0603 0805 1206 1210 2010 2512 basics dividers",
+      ohm: "ohm law voltage current resistance power basics",
+      tol: "tolerance worst case divider min max basics",
+      series: "series resistors total resistance passives networks",
+      parallel: "parallel resistors total resistance passives networks",
+      cc: "colour color code bands resistor value passives networks",
+      capser: "series capacitors capacitance passives networks",
+      cappar: "parallel capacitors capacitance passives networks",
+      psu: "power supply ldo buck converter duty cycle efficiency power loss input output current thermal power loads",
+      batt: "battery life runtime capacity sleep current power loads",
+      led: "led resistor diode forward voltage current power loads",
+      fet: "transistor mosfet bjt base resistor rb gate resistor rg conduction loss switching loss rds drivers switches",
+      relay: "relay driver coil current rcoil vcoil base resistor transistor selection flyback drivers switches",
+      opamp: "op-amp operational amplifier gain inverting non-inverting bandwidth analog",
+      ntc: "ntc thermistor temperature beta resistance steinhart sensor 10k 3950 analog",
+      hyst: "comparator hysteresis schmitt trigger threshold vth vtl positive feedback lm393 lm339 analog",
+      ntcadc: "ntc divider adc thermistor temperature code resolution bits microcontroller pull-up analog",
+      fb: "feedback divider regulator vout vref lm317 buck ldo tl431 fb pin adjustable e24 e96 power loads"
+    };
+
+    const svgIcon = path => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+    const chevIcon = up => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${up ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"}"/></svg>`;
+
+    let activeKey = "vdiv";
+    let expandedGroup = "basics";
+
+    const groupOf = key => order.find(g => groups[g].some(i => i.key === key)) || "basics";
+    const labelOf = key => groups[groupOf(key)].find(i => i.key === key).label;
+
+    const catalog = [];
+    order.forEach(g => {
+      groups[g].forEach(item => {
+        catalog.push({
+          key: item.key,
+          label: item.label,
+          group: groupLabels[g],
+          haystack: (item.label + " " + groupLabels[g] + " " + (KW[item.key] || "")).toLowerCase()
+        });
+      });
+    });
+
+    function buildNav() {
+      navEl.innerHTML = order.map(g => {
+        const isOpen = g === expandedGroup;
+        let html = `<button type="button" class="nav-group" data-g="${g}" aria-expanded="${isOpen}">${svgIcon(ICON[g])}<span class="grow">${groupLabels[g]}</span>${chevIcon(isOpen)}</button>`;
+        if (isOpen) {
+          html += groups[g].map(item => {
+            const isCurrent = item.key === activeKey;
+            return `<button type="button" class="nav-sub${isCurrent ? " on" : ""}" data-key="${item.key}"${isCurrent ? ' aria-current="page"' : ""}>${item.label}</button>`;
+          }).join("");
+        }
+        return html;
+      }).join("");
+    }
+
+    function selectCalculator(key) {
+      if (!sections[key]) return;
+      Object.values(sections).forEach(s => s.classList.remove("active"));
+      sections[key].classList.add("active");
+
+      activeKey = key;
+      expandedGroup = groupOf(key);
+
+      const gLabel = groupLabels[expandedGroup];
+      const cLabel = labelOf(key);
+      crumbEl.textContent = gLabel + " / " + cLabel;
+      titleEl.textContent = cLabel;
+      footerEl.textContent = pageInfo[key].footer;
+      document.title = cLabel + " \u00B7 Electronics Calculator";
+
+      syncUnitConverter(key);
+
+      try {
+        history.replaceState(null, "", "#" + key);
+      } catch (err) {}
+
+      buildNav();
+      buildTabs();
+    }
+
+    navEl.addEventListener("click", e => {
+      const sub = e.target.closest(".nav-sub");
+      if (sub) {
+        selectCalculator(sub.dataset.key);
+        return;
+      }
+      const grp = e.target.closest(".nav-group");
+      if (grp) {
+        const g = grp.dataset.g;
+        if (g === expandedGroup) {
+          expandedGroup = null;
+          buildNav();
+        } else {
+          selectCalculator(groups[g][0].key);
+        }
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      const h = location.hash.slice(1);
+      if (h && sections[h] && h !== activeKey) selectCalculator(h);
+    });
+
+    /* Group tabs (phones): tap a group to list its calculators */
+    const wrapEl = document.getElementById("group-wrap");
+    const tabsEl = document.getElementById("group-tabs");
+    const menuEl = document.getElementById("group-menu");
+    let openGroup = null;
+
+    const SHORT = { basics: "Basics", passives: "Passives", power: "Power", drivers: "Drivers", analog: "Analog" };
+
+    function buildTabs() {
+      tabsEl.innerHTML = order.map(g => {
+        const isOpen = g === openGroup;
+        return `<button type="button" class="gtab${g === expandedGroup ? " on" : ""}" data-g="${g}" aria-expanded="${isOpen}" aria-label="${groupLabels[g]}" title="${groupLabels[g]}">${svgIcon(ICON[g])}<span>${groupLabels[g].replace(" & ", " &amp;<br>")}</span></button>`;
+      }).join("");
+
+      if (openGroup) {
+        menuEl.hidden = false;
+        menuEl.innerHTML = `<div class="group-menu-title">${groupLabels[openGroup]}</div>` + groups[openGroup].map(item =>
+          `<button type="button" class="gitem${item.key === activeKey ? " on" : ""}" data-key="${item.key}">${item.label}</button>`
+        ).join("");
+      } else {
+        menuEl.hidden = true;
+        menuEl.innerHTML = "";
+      }
+
+    }
+
+    wrapEl.addEventListener("click", e => {
+      const tab = e.target.closest(".gtab");
+      if (tab) {
+        openGroup = openGroup === tab.dataset.g ? null : tab.dataset.g;
+        buildTabs();
+        return;
+      }
+      const item = e.target.closest(".gitem");
+      if (item) {
+        openGroup = null;
+        selectCalculator(item.dataset.key);
+        window.scrollTo(0, 0);
+      }
+    });
+
+    document.addEventListener("click", e => {
+      if (e.isTrusted && openGroup && !e.composedPath().includes(wrapEl)) {
+        openGroup = null;
+        buildTabs();
+      }
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && openGroup) {
+        openGroup = null;
+        buildTabs();
+      }
+    });
+
+    const initialKey = location.hash.slice(1);
+    selectCalculator(sections[initialKey] ? initialKey : "vdiv");
+  })();
+
+  /* =========================================================
+     LIVE AUTO-CALCULATION FOR VDIV, OHM, LED & RESISTOR LISTS
+     ========================================================= */
+  (function () {
+    const $ = id => document.getElementById(id);
+
+    document.addEventListener("input", e => {
+      if (e.target && e.target.id && e.target.id.startsWith("vdiv-") && e.target.tagName === "INPUT") {
+        e.target.dataset.wasCalculated = e.target.classList.contains("calculated") ? "yes" : "no";
+      }
+    }, true);
+
+    let timer;
+
+    function autoRun(sec) {
+      if (!sec) return;
+      const key = sec.id.replace("calc-", "");
+      const btn = $(key + "-calc");
+      if (!btn) return;
+
+      if (key === "vdiv") {
+        const fields = ["vs", "r1", "r2", "vout"].map(k => $("vdiv-" + k));
+        const active = document.activeElement;
+        if (active && active.dataset && active.dataset.wasCalculated === "yes") {
+          active.dataset.wasCalculated = "no";
+          return;
+        }
+        const calcField = fields.find(f => f.classList.contains("calculated"));
+        if (calcField && calcField !== active) {
+          calcField.value = "";
+          calcField.classList.remove("calculated");
+        }
+        if (fields.filter(f => f.value.trim() !== "").length === 3) btn.click();
+        return;
+      }
+
+      if (key === "ohm") {
+        const fields = ["v", "i", "r", "p"].map(k => $("ohm-" + k));
+        if (fields.filter(f => f.value.trim() !== "").length >= 2) btn.click();
+        return;
+      }
+
+      if (key === "led") {
+        const fields = ["vs", "vf", "if"].map(k => $("led-" + k));
+        if (fields.every(f => f && f.value.trim() !== "")) btn.click();
+        return;
+      }
+
+      if (key === "series" || key === "parallel") {
+        const rows = [...sec.querySelectorAll(".resistor-row")];
+        if (rows.length >= 2 && rows.every(r => r.querySelector(".r-value").value.trim() !== "")) btn.click();
+      }
+    }
+
+    document.addEventListener("input", e => {
+      const sec = e.target.closest && e.target.closest(".calc-section");
+      if (!sec) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => autoRun(sec), 100);
+    });
+
+    document.addEventListener("change", e => {
+      const sec = e.target.closest && e.target.closest(".calc-section");
+      if (!sec) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => autoRun(sec), 60);
+    });
+  })();
+})();
+</script>
+</body>
+</html>
