@@ -1,7 +1,13 @@
 {
   "id": "./",
   "name": "Electronics Calculator",
-  "short_name": "Calculator",
+  "short_name": "Electronics Calculator",
+  "description": "Electronics Calculator",
+  
+{
+  "id": "./",
+  "name": "Electronics Calculator",
+  "short_name": "Electronics Calculator",
   "description": "Electronics Calculator",
   "start_url": "./",
   "scope": "./",
